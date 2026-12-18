@@ -67,7 +67,9 @@ body.adventure-page {
 
 #floral,
 #coral,
-#fire {
+#fire,
+#grim,
+#sky {
     position: relative;
     isolation: isolate;
     z-index: 5;
@@ -92,7 +94,9 @@ body.adventure-page {
 
 #floral::before,
 #coral::before,
-#fire::before {
+#fire::before,
+#grim::before,
+#sky::before {
     content: "";
     position: absolute;
     z-index: -1;
@@ -101,27 +105,55 @@ body.adventure-page {
 }
 #floral > *,
 #coral > *,
-#fire > * {
+#fire > *,
+#grim > *,
+#sky > * {
     position: relative;
     z-index: 1;
 }
 #coral {
-    background: var(--coral-panel2);
+    border-color: rgba(16, 48, 129, 0.85);
+    background: linear-gradient(
+        145deg,
+        rgba(24, 18, 104, 0.68) 0%,
+        rgba(28, 190, 211, 0.6) 52%,
+        rgba(55, 126, 248, 0.61) 100%
+    );
 }
 #fire {
     border-color: rgb(255 190 105 / 85%);
     background: linear-gradient(
         145deg,
-        rgb(104 35 18 / 94%) 0%,
-        rgb(211 88 28 / 92%) 52%,
-        rgb(248 157 55 / 90%) 100%
+        rgb(104 35 18 / 68%) 0%,
+        rgb(211 88 28 / 60%) 52%,
+        rgb(248 157 55 / 61%) 100%
     );
 }
 #floral {
+    border-color: rgba(165, 255, 105, 0.85);
     background: linear-gradient(
-        rgba(25, 162, 23, 0.688),
-        rgba(224, 224, 85, 0.608),
-        rgba(224, 85, 131, 0.611)
+        145deg,
+        rgba(25, 162, 23, 0.688) 0%,
+        rgba(224, 224, 85, 0.608) 52%,
+        rgba(224, 85, 131, 0.611) 100%
+    );
+}
+#grim {
+    border-color: rgba(165, 255, 105, 0.85);
+    background: linear-gradient(
+        145deg,
+        rgba(30, 8, 80, 0.688) 0%,
+        rgba(27, 8, 95, 0.608) 52%,
+        rgba(51, 5, 72, 0.611) 100%
+    );
+}
+#sky {
+    border-color: rgb(166 225 255 / 90%);
+    background: linear-gradient(
+        145deg,
+        rgb(18 49 103 / 74%) 0%,
+        rgb(54 132 190 / 66%) 52%,
+        rgb(143 201 231 / 62%) 100%
     );
 }
 #floralImg{
@@ -157,9 +189,33 @@ body.adventure-page {
     pointer-events: none;
     background: url("../images/levels/fire.png") center / contain no-repeat;
 }
+#grimImg {
+    position: absolute;
+    z-index: 0;
+    top: 50%;
+    left: 50%;
+    width: clamp(75rem, 150vw, 135rem);
+    height: clamp(75rem, 150vw, 135rem);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    background: url("../images/levels/grim.png") center / contain no-repeat;
+}
+#skyImg {
+    position: absolute;
+    z-index: 0;
+    top: 50%;
+    left: 50%;
+    width: clamp(75rem, 150vw, 135rem);
+    height: clamp(75rem, 150vw, 135rem);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    background: url("../images/levels/sky.png") center / contain no-repeat;
+}
 .floral-stage,
 .coral-stage,
-.fire-stage {
+.fire-stage,
+.grim-stage,
+.sky-stage {
     position: relative;
     isolation: isolate;
     width: 100%;
@@ -167,7 +223,9 @@ body.adventure-page {
 }
 #floral,
 #coral,
-#fire {
+#fire,
+#grim,
+#sky {
     z-index: 1;
     margin-inline: auto;
 }
@@ -186,7 +244,9 @@ body.adventure-page {
 
 #floral h2,
 #coral h2,
-#fire h2 {
+#fire h2,
+#grim h2,
+#sky h2 {
     margin: 0.75rem 0 0;
     font-family: "Orbitron", sans-serif;
     font-size: clamp(1.7rem, 4vw, 2.5rem);
@@ -249,6 +309,14 @@ body.adventure-page {
     background: linear-gradient(90deg, #e45b25, #ffd166);
     box-shadow: 0 0 0.5rem rgb(255 145 64 / 75%);
 }
+.grim-stage .stage-progress-track > span {
+    background: linear-gradient(90deg, #5825e4, #201573);
+    box-shadow: 0 0 0.5rem rgba(32, 13, 88, 0.75);
+}
+.sky-stage .stage-progress-track > span {
+    background: linear-gradient(90deg, #39a9e8, #d6f4ff);
+    box-shadow: 0 0 0.5rem rgb(115 205 255 / 80%);
+}
 
 .stage-lock-message {
     margin: 0.75rem 0 0;
@@ -280,11 +348,15 @@ body.adventure-page {
 }
 
 #coralBtn:hover,
-#fireBtn:hover {
+#fireBtn:hover,
+#grimBtn:hover,
+#skyBtn:hover {
     filter: brightness(1.06);
 }
 #coralBtn,
-#fireBtn {
+#fireBtn,
+#grimBtn,
+#skyBtn {
     align-self: flex-start;
     min-width: 11rem;
     margin-top: 1.25rem;
@@ -306,9 +378,23 @@ body.adventure-page {
     box-shadow: 0 0.25rem 0 #78321e;
     color: #2b160e;
 }
+#grimBtn {
+    border-color: #a78aff;
+    background: linear-gradient(135deg, #0d0653, #3c1486);
+    box-shadow: 0 0.25rem 0 #471e78;
+    color: #2b160e;
+}
+#skyBtn {
+    border-color: #b7eaff;
+    background: linear-gradient(135deg, #8ee3ff, #2875c7);
+    box-shadow: 0 0.25rem 0 #174c83;
+    color: #102a45;
+}
 
 #coralBtn:disabled,
-#fireBtn:disabled {
+#fireBtn:disabled,
+#grimBtn:disabled,
+#skyBtn:disabled {
     cursor: not-allowed;
     filter: grayscale(0.75);
     opacity: 0.68;
@@ -403,7 +489,62 @@ body.adventure-page {
     background: rgb(35 13 5 / 78%);
     backdrop-filter: blur(3px);
 }
+#sideDiv4 {
+    position: fixed;
+    inset: 0;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    width: min(58rem, calc(100vw - 2rem));
+    height: min(43rem, calc(100vh - 2rem));
+    max-width: none;
+    max-height: none;
+    margin: auto;
+    padding: 1.25rem;
+    overflow: hidden;
+    border: 2px solid #894ff4;
+    border-radius: 1rem;
+    background: linear-gradient(135deg, #291854, #391b91 48%, #5922c8);
+    box-shadow: 0 1rem 3rem rgb(0 0 0 / 60%);
+    color: var(--adventure-text);
+}
 
+#sideDiv4:not([open]) {
+    display: none;
+}
+
+#sideDiv4::backdrop {
+    background: rgb(35 13 5 / 78%);
+    backdrop-filter: blur(3px);
+}
+#sideDiv5 {
+    position: fixed;
+    inset: 0;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    width: min(58rem, calc(100vw - 2rem));
+    height: min(43rem, calc(100vh - 2rem));
+    max-width: none;
+    max-height: none;
+    margin: auto;
+    padding: 1.25rem;
+    overflow: hidden;
+    border: 2px solid #8bd9ff;
+    border-radius: 1rem;
+    background: linear-gradient(135deg, #14345a, #1d5b91 48%, #367fb1);
+    box-shadow: 0 1rem 3rem rgb(0 0 0 / 60%);
+    color: var(--adventure-text);
+}
+
+#sideDiv5:not([open]) {
+    display: none;
+}
+
+#sideDiv5::backdrop {
+    background: rgb(8 24 48 / 78%);
+    backdrop-filter: blur(3px);
+}
 .stage-dialog-header {
     display: flex;
     align-items: center;
@@ -1349,6 +1490,16 @@ html.battle-page[data-stage="coral"] {
     background-image: url("../images/backgrounds/coral.png");
 }
 
+html.battle-page[data-stage="sky"] {
+    background-color: #182b47;
+    background-image:
+        linear-gradient(rgb(20 49 83 / 36%), rgb(20 49 83 / 36%)),
+        url("../images/levels/sky.png");
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover, contain;
+}
+
 html.battle-page[data-stage="fire"] {
     background-color: #24100b;
     background-image:
@@ -1364,9 +1515,19 @@ html.battle-page[data-difficulty="nightmare"] {
     background: url("../images/backgrounds/defaulterect.png") center / cover no-repeat;
 }
 
+html.battle-page[data-stage="fire"][data-difficulty="erect"],
+html.battle-page[data-stage="fire"][data-difficulty="nightmare"] {
+    background: url("../images/backgrounds/fireerect.png") center / cover no-repeat;
+}
+
 body.battle-page[data-difficulty="erect"],
 body.battle-page[data-difficulty="nightmare"] {
     background: url("../images/backgrounds/defaulterect.png") center / cover no-repeat;
+}
+
+body.battle-page[data-stage="fire"][data-difficulty="erect"],
+body.battle-page[data-stage="fire"][data-difficulty="nightmare"] {
+    background: url("../images/backgrounds/fireerect.png") center / cover no-repeat;
 }
 
 html[data-difficulty="erect"] .battle-intro,

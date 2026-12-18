@@ -1,0 +1,375 @@
+import {
+    addCoins,
+    addGems,
+    getInventoryCards,
+    getPlayerLevel,
+    getPlayerName,
+    getPlayerType
+} from './saves.js';
+import { RANKED_API_BASE_URL } from './rankedConfig.js';
+
+const TOKEN_KEY = 'fusion-ranked-token';
+const APPLIED_REWARDS_KEY = 'fusion-ranked-applied-rewards';
+const MATCH_KEY = 'fusion-ranked-match';
+
+const connectionStatus = document.querySelector('#ranked-connection-status');
+const playerNameLabel = document.querySelector('#ranked-player-name');
+const rankLabel = document.querySelector('#ranked-rank');
+const recordLabel = document.querySelector('#ranked-record');
+const seasonLabel = document.querySelector('#ranked-season');
+const queueButton = document.querySelector('#ranked-queue');
+const cancelButton = document.querySelector('#ranked-cancel');
+const queueStatus = document.querySelector('#ranked-queue-status');
+const leaderboardBody = document.querySelector('#ranked-leaderboard');
+const leaderboardStatus = document.querySelector('#ranked-leaderboard-status');
+const rewardsSection = document.querySelector('#ranked-rewards');
+const rewardList = document.querySelector('#ranked-reward-list');
+const claimButton = document.querySelector('#ranked-claim');
+const rewardStatus = document.querySelector('#ranked-reward-status');
+
+if (!(connectionStatus instanceof HTMLElement) ||
+    !(playerNameLabel instanceof HTMLElement) ||
+    !(rankLabel instanceof HTMLElement) ||
+    !(recordLabel instanceof HTMLElement) ||
+    !(seasonLabel instanceof HTMLElement) ||
+    !(queueButton instanceof HTMLButtonElement) ||
+    !(cancelButton instanceof HTMLButtonElement) ||
+    !(queueStatus instanceof HTMLElement) ||
+    !(leaderboardBody instanceof HTMLElement) ||
+    !(leaderboardStatus instanceof HTMLElement) ||
+    !(rewardsSection instanceof HTMLElement) ||
+    !(rewardList instanceof HTMLElement) ||
+    !(claimButton instanceof HTMLButtonElement) ||
+    !(rewardStatus instanceof HTMLElement)) {
+    throw new Error('Ranked match controls are missing from the page.');
+}
+
+connectionStatus.textContent = 'Connecting to the ranked service...';
+playerNameLabel.textContent = `${getPlayerName()} · Level ${getPlayerLevel()}`;
+
+function getToken() {
+    const savedToken = window.localStorage.getItem(TOKEN_KEY);
+    if (savedToken) {
+        return savedToken;
+    }
+
+    const bytes = new Uint8Array(32);
+    window.crypto.getRandomValues(bytes);
+    const token = [...bytes]
+        .map(byte => byte.toString(16).padStart(2, '0'))
+        .join('');
+    window.localStorage.setItem(TOKEN_KEY, token);
+    return token;
+}
+
+async function request(path, options = {}) {
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 10000);
+    try {
+        const response = await fetch(`${RANKED_API_BASE_URL}${path}`, {
+            ...options,
+            signal: controller.signal,
+            headers: {
+                Authorization: `Bearer ${getToken()}`,
+                ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+                ...options.headers
+            }
+        });
+        const result = await response.json().catch(() => null);
+        if (!response.ok) {
+            throw new Error(
+                result?.error ?? `Ranked server returned HTTP ${response.status}.`
+            );
+        }
+        if (!result || typeof result !== 'object') {
+            throw new Error('The ranked server returned an invalid response.');
+        }
+        return result;
+    } finally {
+        window.clearTimeout(timeout);
+    }
+}
+
+function getDeckSnapshot() {
+    const cards = getInventoryCards();
+    if (cards.length === 0) {
+        throw new Error('Add at least one card to your deck before joining ranked.');
+    }
+    return cards.map(card => ({
+        id: card.id,
+        name: card.name,
+        level: card.level,
+        experience: card.experience,
+        enhancement: card.enhancement,
+        ...(card.starRanks ? { starRanks: card.starRanks } : {})
+    }));
+}
+
+async function syncSession() {
+    const deck = getDeckSnapshot();
+    const result = await request('/api/session', {
+        method: 'POST',
+        body: JSON.stringify({
+            name: getPlayerName(),
+            level: getPlayerLevel(),
+            type: getPlayerType(),
+            deck
+        })
+    });
+    if (!result.player || typeof result.player !== 'object') {
+        throw new Error('The ranked server did not return your player profile.');
+    }
+    renderPlayer(result.player);
+    return result.player;
+}
+
+function renderPlayer(player) {
+    const rating = Number.isSafeInteger(player.rating) ? player.rating : 0;
+    const rank = typeof player.rank === 'string' ? player.rank : 'Unranked';
+    const seasonWins = Number.isSafeInteger(player.seasonWins) ? player.seasonWins : 0;
+    rankLabel.textContent = `${rank} · ${rating} points`;
+    recordLabel.textContent = `${seasonWins} wins this season`;
+}
+
+function renderRewards(rewards) {
+    const pendingRewards = Array.isArray(rewards) ? rewards : [];
+    rewardsSection.hidden = pendingRewards.length === 0;
+    rewardList.replaceChildren();
+    for (const reward of pendingRewards) {
+        const entry = document.createElement('li');
+        const bundle = reward.bundle ?? reward;
+        const parts = [];
+        if (Number.isSafeInteger(reward.rank)) {
+            parts.push(`#${reward.rank}`);
+        }
+        if (Number.isSafeInteger(bundle.coins) && bundle.coins > 0) {
+            parts.push(`${bundle.coins.toLocaleString()} coins`);
+        }
+        if (Number.isSafeInteger(bundle.gems) && bundle.gems > 0) {
+            parts.push(`${bundle.gems.toLocaleString()} gems`);
+        }
+        entry.textContent = parts.join(' · ') || 'Weekly ranked reward';
+        rewardList.append(entry);
+    }
+}
+
+function renderLeaderboard(rows) {
+    leaderboardBody.replaceChildren();
+    if (!Array.isArray(rows) || rows.length === 0) {
+        const emptyRow = document.createElement('tr');
+        const emptyCell = document.createElement('td');
+        emptyCell.colSpan = 4;
+        emptyCell.textContent = 'No ranked players yet this week.';
+        emptyRow.append(emptyCell);
+        leaderboardBody.append(emptyRow);
+        return;
+    }
+    for (const row of rows) {
+        const tableRow = document.createElement('tr');
+        if (row.isYou === true) {
+            tableRow.dataset.player = 'you';
+        }
+        for (const value of [
+            `#${row.rank}`,
+            row.name,
+            Number.isSafeInteger(row.rating) ? row.rating.toLocaleString() : '—',
+            Number.isSafeInteger(row.seasonWins) ? row.seasonWins : 0
+        ]) {
+            const cell = document.createElement('td');
+            cell.textContent = String(value);
+            tableRow.append(cell);
+        }
+        leaderboardBody.append(tableRow);
+    }
+}
+
+function renderSeason(endsAt) {
+    const end = new Date(endsAt);
+    if (Number.isNaN(end.getTime())) {
+        seasonLabel.textContent = '';
+        return;
+    }
+    const remaining = Math.max(0, end.getTime() - Date.now());
+    const days = Math.floor(remaining / 86400000);
+    const hours = Math.floor((remaining % 86400000) / 3600000);
+    seasonLabel.textContent =
+        `Season ends in ${days}d ${hours}h · ${end.toUTCString()}`;
+}
+
+async function refreshRankedData() {
+    leaderboardStatus.textContent = 'Loading leaderboard...';
+    try {
+        const profile = await syncSession();
+        const leaderboard = await request('/api/leaderboard');
+        renderPlayer(profile);
+        renderLeaderboard(leaderboard.rows);
+        renderRewards(leaderboard.pendingRewards);
+        renderSeason(leaderboard.endsAt);
+        leaderboardStatus.textContent = '';
+        connectionStatus.textContent = 'Connected to the ranked server.';
+        connectionStatus.dataset.state = 'connected';
+        queueButton.disabled = false;
+        return true;
+    } catch (error) {
+        connectionStatus.textContent = error.message;
+        connectionStatus.dataset.state = 'error';
+        leaderboardStatus.textContent = 'Could not load ranked data.';
+        queueButton.disabled = true;
+        return false;
+    }
+}
+
+function startMatch(match) {
+    if (!match || typeof match.id !== 'string') {
+        throw new Error('The ranked server returned an invalid match.');
+    }
+    window.sessionStorage.setItem(MATCH_KEY, JSON.stringify(match));
+    window.location.assign(`battle.html?rankedMatch=${encodeURIComponent(match.id)}`);
+}
+
+let queueTimer = null;
+let queueStartedAt = 0;
+let pollingQueue = false;
+
+async function pollQueue() {
+    if (pollingQueue) {
+        return;
+    }
+    pollingQueue = true;
+    try {
+        const result = await request('/api/queue');
+        if (result.status === 'matched') {
+            stopQueuePolling();
+            queueStatus.textContent = 'Opponent found. Starting ranked battle...';
+            startMatch(result.match);
+            return;
+        }
+        if (result.status === 'waiting') {
+            const seconds = Math.floor((Date.now() - queueStartedAt) / 1000);
+            queueStatus.textContent =
+                `Searching for a nearby level and rank · ${seconds}s`;
+            return;
+        }
+        stopQueuePolling();
+        queueStatus.textContent = 'Match search ended.';
+    } catch (error) {
+        stopQueuePolling();
+        queueStatus.textContent = `Match search failed: ${error.message}`;
+        queueButton.hidden = false;
+        cancelButton.hidden = true;
+        queueButton.disabled = false;
+    } finally {
+        pollingQueue = false;
+    }
+}
+
+function stopQueuePolling() {
+    if (queueTimer !== null) {
+        window.clearInterval(queueTimer);
+        queueTimer = null;
+    }
+    queueButton.hidden = false;
+    cancelButton.hidden = true;
+}
+
+queueButton.addEventListener('click', async () => {
+    queueButton.disabled = true;
+    queueStatus.textContent = 'Joining matchmaking...';
+    try {
+        const deck = getDeckSnapshot();
+        await syncSession();
+        const result = await request('/api/queue', {
+            method: 'POST',
+            body: JSON.stringify({ level: getPlayerLevel(), deck })
+        });
+        if (result.status === 'matched') {
+            startMatch(result.match);
+            return;
+        }
+        queueStartedAt = Date.now();
+        queueButton.hidden = true;
+        cancelButton.hidden = false;
+        queueStatus.textContent = 'Searching for a nearby level and rank...';
+        queueTimer = window.setInterval(pollQueue, 1000);
+        await pollQueue();
+    } catch (error) {
+        queueStatus.textContent = error.message;
+        queueButton.disabled = false;
+    }
+});
+
+cancelButton.addEventListener('click', async () => {
+    cancelButton.disabled = true;
+    try {
+        await request('/api/queue', { method: 'DELETE' });
+        stopQueuePolling();
+        queueStatus.textContent = 'Match search cancelled.';
+        queueButton.disabled = false;
+    } catch (error) {
+        queueStatus.textContent = `Could not cancel search: ${error.message}`;
+    } finally {
+        cancelButton.disabled = false;
+    }
+});
+
+claimButton.addEventListener('click', async () => {
+    claimButton.disabled = true;
+    rewardStatus.textContent = 'Claiming rewards...';
+    try {
+        const result = await request('/api/rewards/claim', { method: 'POST' });
+        const rewards = Array.isArray(result.claimed)
+            ? result.claimed.map(reward => ({
+                id: reward.id,
+                rank: reward.rank,
+                ...(reward.bundle ?? {})
+            }))
+            : result.rewards;
+        if (!Array.isArray(rewards) || rewards.length === 0) {
+            rewardStatus.textContent = 'There are no unclaimed rewards.';
+            await refreshRankedData();
+            return;
+        }
+        const appliedRewards = new Set(
+            JSON.parse(window.localStorage.getItem(APPLIED_REWARDS_KEY) ?? '[]')
+        );
+        let coins = 0;
+        let gems = 0;
+        for (const reward of rewards) {
+            if (!reward || typeof reward.id !== 'string' ||
+                (reward.coins !== undefined &&
+                    (!Number.isSafeInteger(reward.coins) || reward.coins < 0)) ||
+                (reward.gems !== undefined &&
+                    (!Number.isSafeInteger(reward.gems) || reward.gems < 0))) {
+                throw new Error('The ranked reward data is invalid.');
+            }
+            if (appliedRewards.has(reward.id)) {
+                continue;
+            }
+            coins += reward.coins ?? 0;
+            gems += reward.gems ?? 0;
+            appliedRewards.add(reward.id);
+        }
+        if (!Number.isSafeInteger(coins) || !Number.isSafeInteger(gems)) {
+            throw new RangeError('Ranked reward totals exceed the supported range.');
+        }
+        if (coins > 0) {
+            addCoins(coins);
+        }
+        if (gems > 0) {
+            addGems(gems);
+        }
+        window.localStorage.setItem(
+            APPLIED_REWARDS_KEY,
+            JSON.stringify([...appliedRewards])
+        );
+        rewardStatus.textContent =
+            `Added ${coins.toLocaleString()} coins and ${gems.toLocaleString()} gems.`;
+        await refreshRankedData();
+    } catch (error) {
+        rewardStatus.textContent = `Could not claim rewards: ${error.message}`;
+    } finally {
+        claimButton.disabled = false;
+    }
+});
+
+await refreshRankedData();

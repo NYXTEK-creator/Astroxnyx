@@ -18,17 +18,53 @@ const CURRENCY_KEY = 'fusion-currencies';
 const STORAGE_KEY = 'fusion-storage';
 const ELEMENTAL_STONES = ['fire', 'water', 'nature', 'electric', 'dark', 'light'];
 const BATTLE_DIFFICULTIES = ['easy', 'normal', 'hard', 'erect', 'nightmare'];
+const legacyGrimOpponentIds = Object.freeze({
+    raven: 'avery',
+    sable: 'beckett',
+    morrow: 'callum',
+    vesper: 'delaney',
+    nyx: 'ellis',
+    quinn: 'finley'
+});
+
+function normalizePlayerName(name) {
+    return name.normalize('NFKC').trim().replace(/\s+/gu, ' ');
+}
+
+function getPlayerNameKey(name) {
+    return normalizePlayerName(name).toLowerCase();
+}
+
+function normalizeFirstTimeRewardIds(rewardIds) {
+    return rewardIds.map(rewardId => {
+        const [stageId, opponentId, difficulty, extra] = rewardId.split(':');
+        if (extra !== undefined || stageId?.toLowerCase() !== 'grim') {
+            return rewardId;
+        }
+        const normalizedOpponentId = legacyGrimOpponentIds[opponentId.toLowerCase()];
+        return normalizedOpponentId
+            ? `${stageId}:${normalizedOpponentId}:${difficulty}`
+            : rewardId;
+    });
+}
+
+const playerExperienceRequirements = [229]; // Median Floral Valley Normal XP reward.
 
 export function getExperienceForLevel(level) {
     if (!Number.isSafeInteger(level) || level < 1) {
         throw new TypeError('Player level must be a positive safe integer.');
     }
 
-    const experience = level !== 1 ? Math.ceil(5.8534 * level ** 2 + 105 * level - 90.2256): 100;
-    if (!Number.isSafeInteger(experience) || experience < 1) {
-        throw new RangeError('The experience requirement exceeds the supported range.');
+    while (playerExperienceRequirements.length < level) {
+        const previousRequirement =
+            playerExperienceRequirements[playerExperienceRequirements.length - 1];
+        const nextRequirement = Math.ceil(previousRequirement * 1.2);
+        if (!Number.isSafeInteger(nextRequirement)) {
+            throw new RangeError('The experience requirement exceeds the supported range.');
+        }
+        playerExperienceRequirements.push(nextRequirement);
     }
-    return experience;
+    return playerExperienceRequirements[level - 1];
 }
 
 export function getCardExperienceForLevel(level) {
@@ -391,9 +427,9 @@ export function isPlayerNameTaken(playerName) {
         return false;
     }
 
-    const normalizedName = playerName.trim().toLocaleLowerCase();
+    const normalizedName = getPlayerNameKey(playerName);
     return getRegisteredNames().some(
-        name => name.trim().toLocaleLowerCase() === normalizedName
+        name => getPlayerNameKey(name) === normalizedName
     );
 }
 
@@ -408,10 +444,11 @@ export function saveStarterInventory(type, playerName) {
         throw new TypeError('Player name must not be empty.');
     }
 
-    const normalizedPlayerName = playerName.trim();
+    const normalizedPlayerName = normalizePlayerName(playerName);
+    const normalizedNameKey = getPlayerNameKey(normalizedPlayerName);
     const registeredNames = getRegisteredNames();
     if (registeredNames.some(
-        name => name.trim().toLocaleLowerCase() === normalizedPlayerName.toLocaleLowerCase()
+        name => getPlayerNameKey(name) === normalizedNameKey
     )) {
         return false;
     }
@@ -424,8 +461,14 @@ export function saveStarterInventory(type, playerName) {
         experience: levelConfig.exp
     };
     window.localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
-    registeredNames.push(normalizedPlayerName);
-    window.localStorage.setItem(PLAYER_NAMES_KEY, JSON.stringify(registeredNames));
+    const uniqueRegisteredNames = [
+        ...new Map(registeredNames.map(name => [getPlayerNameKey(name), name])).values(),
+        normalizedPlayerName
+    ];
+    window.localStorage.setItem(
+        PLAYER_NAMES_KEY,
+        JSON.stringify(uniqueRegisteredNames)
+    );
     window.localStorage.setItem(INVENTORY_KEY, JSON.stringify(inventory));
     window.localStorage.setItem(PLAYER_NAME_KEY, normalizedPlayerName);
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
@@ -521,6 +564,10 @@ function readStorage() {
         throw new Error('Saved card storage is invalid.');
     }
     const normalized = normalizeOwnedCards(storage.cards, 'Saved card storage');
+    const firstTimeRewards = normalizeFirstTimeRewardIds(storage.firstTimeRewards);
+    const completedFirstTimeRewards = normalizeFirstTimeRewardIds(
+        storage.completedFirstTimeRewards ?? []
+    );
     const discoveredCards = new Set(
         (storage.discoveredCards ?? []).map(name => name.toLowerCase())
     );
@@ -530,11 +577,15 @@ function readStorage() {
     const result = {
         ...storage,
         cards: normalized.cards,
-        completedFirstTimeRewards: storage.completedFirstTimeRewards ?? [],
+        firstTimeRewards,
+        completedFirstTimeRewards,
         discoveredCards: [...discoveredCards]
     };
     if (normalized.migrated || storage.discoveredCards === undefined ||
-        result.discoveredCards.length !== storage.discoveredCards.length) {
+        result.discoveredCards.length !== storage.discoveredCards.length ||
+        JSON.stringify(firstTimeRewards) !== JSON.stringify(storage.firstTimeRewards) ||
+        JSON.stringify(completedFirstTimeRewards) !==
+            JSON.stringify(storage.completedFirstTimeRewards ?? [])) {
         window.localStorage.setItem(STORAGE_KEY, JSON.stringify(result));
     }
     return result;

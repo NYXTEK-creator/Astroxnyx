@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Fusion Cards</title>
-    <link rel="icon" type="image/png" href="../images/icons/gameicon.png">
+    <link rel="icon" type="image/x-icon" href="../images/icons/gameicon.ico">
     <script type="module" src="../animations/background.js"></script>
 
     <script type="module" src="../scripts/game/cards.js"></script>
@@ -88,6 +88,50 @@
                 </p>
                 <button class="button" id="fireBtn" type="button" aria-haspopup="dialog" aria-controls="sideDiv3" aria-expanded="false">
                     <span id="fireText">START STAGE</span>
+                </button>
+            </section>
+        </div>
+        <div class="grim-stage" data-stage="grim">
+            <div id="grimImg" aria-hidden="true"></div>
+            <section id="grim" aria-labelledby="grim-title">
+                <span class="stage-kicker">Stage 04 <span aria-hidden="true">/</span> Dark Trial</span>
+                <h2 id="grim-title">Grim village</h2>
+                <div class="stage-progress" aria-live="polite">
+                    <div class="stage-progress-label">
+                        <span>Completion</span>
+                        <strong id="grim-stage-progress-count">0%</strong>
+                    </div>
+                    <div class="stage-progress-track" aria-hidden="true">
+                        <span id="grim-stage-progress-fill"></span>
+                    </div>
+                </div>
+                <p id="grim-unlock-message" class="stage-lock-message">
+                    Defeat every Fire Mountains opponent on one difficulty to unlock Grim village.
+                </p>
+                <button class="button" id="grimBtn" type="button" aria-haspopup="dialog" aria-controls="sideDiv4" aria-expanded="false">
+                    <span id="grimText">START STAGE</span>
+                </button>
+            </section>
+        </div>
+        <div class="sky-stage" data-stage="sky">
+            <div id="skyImg" aria-hidden="true"></div>
+            <section id="sky" aria-labelledby="sky-title">
+                <span class="stage-kicker">Stage 05 <span aria-hidden="true">/</span> Sky Trial</span>
+                <h2 id="sky-title">Sky Island</h2>
+                <div class="stage-progress" aria-live="polite">
+                    <div class="stage-progress-label">
+                        <span>Completion</span>
+                        <strong id="sky-stage-progress-count">0%</strong>
+                    </div>
+                    <div class="stage-progress-track" aria-hidden="true">
+                        <span id="sky-stage-progress-fill"></span>
+                    </div>
+                </div>
+                <p id="sky-unlock-message" class="stage-lock-message">
+                    Defeat every Grim Village opponent on one difficulty to unlock Sky Island.
+                </p>
+                <button class="button" id="skyBtn" type="button" aria-haspopup="dialog" aria-controls="sideDiv5" aria-expanded="false">
+                    <span id="skyText">START STAGE</span>
                 </button>
             </section>
         </div>
@@ -195,6 +239,70 @@
                     <span class="opponent-count" id="fire-opponent-count">5</span>
                 </header>
                 <div id="fire-opponent-list" class="opponent-list"></div>
+            </section>
+        </div>
+    </dialog>
+    <dialog id="sideDiv4" aria-labelledby="grim-difficulty-heading">
+        <header class="stage-dialog-header">
+            <div>
+                <span class="panel-kicker">Grim village</span>
+                <h2 id="grim-difficulty-heading">Choose a difficulty</h2>
+            </div>
+            <button class="button stage-dialog-close" type="button" aria-label="Close stage details">×</button>
+        </header>
+        <div class="stage-dialog-content">
+            <section id="grim-difficulty-options" aria-labelledby="grim-difficulty-options-heading">
+                <h3 id="grim-difficulty-options-heading" class="section-heading">Difficulty</h3>
+                <div class="difficulty-options" aria-label="Difficulty options">
+                    <button class="button difficulty-button" data-difficulty="easy" type="button">
+                        <span>Easy</span>
+                    </button>
+                    <button class="button difficulty-button" data-difficulty="normal" type="button">
+                        <span>Normal</span>
+                    </button>
+                    <button class="button difficulty-button" data-difficulty="hard" type="button">
+                        <span>Hard</span>
+                    </button>
+                </div>
+            </section>
+            <section class="opponents-panel" aria-labelledby="grim-opponents-heading">
+                <header class="opponents-heading">
+                    <h3 id="grim-opponents-heading" class="section-heading">Opponents</h3>
+                    <span class="opponent-count" id="grim-opponent-count">6</span>
+                </header>
+                <div id="grim-opponent-list" class="opponent-list"></div>
+            </section>
+        </div>
+    </dialog>
+    <dialog id="sideDiv5" aria-labelledby="sky-difficulty-heading">
+        <header class="stage-dialog-header">
+            <div>
+                <span class="panel-kicker">Sky Island</span>
+                <h2 id="sky-difficulty-heading">Choose a difficulty</h2>
+            </div>
+            <button class="button stage-dialog-close" type="button" aria-label="Close stage details">×</button>
+        </header>
+        <div class="stage-dialog-content">
+            <section id="sky-difficulty-options" aria-labelledby="sky-difficulty-options-heading">
+                <h3 id="sky-difficulty-options-heading" class="section-heading">Difficulty</h3>
+                <div class="difficulty-options" aria-label="Difficulty options">
+                    <button class="button difficulty-button" data-difficulty="easy" type="button">
+                        <span>Easy</span>
+                    </button>
+                    <button class="button difficulty-button" data-difficulty="normal" type="button">
+                        <span>Normal</span>
+                    </button>
+                    <button class="button difficulty-button" data-difficulty="hard" type="button">
+                        <span>Hard</span>
+                    </button>
+                </div>
+            </section>
+            <section class="opponents-panel" aria-labelledby="sky-opponents-heading">
+                <header class="opponents-heading">
+                    <h3 id="sky-opponents-heading" class="section-heading">Opponents</h3>
+                    <span class="opponent-count" id="sky-opponent-count">7</span>
+                </header>
+                <div id="sky-opponent-list" class="opponent-list"></div>
             </section>
         </div>
     </dialog>

@@ -61,17 +61,22 @@ import { fysiChar } from '../../data/characters/fysi.js';
 import { thornshadeChar } from '../../data/characters/thornshade.js';
 import { briarChar } from '../../data/characters/briar.js';
 import { nightbloomChar } from '../../data/characters/nightbloom.js';
+import { stoniChar } from '../../data/characters/stoni.js';
+import { charactersByName as characterCatalog } from '../../data/characters/index.js';
 const charactersByName = new Map([
     aquaChar, astriChar, demoniChar, deweyChar, eliChar, electroChar, fitaChar,
     devoChar, gassyChar, helioChar, ioniChar, magmoChar, plasmiChar,
     flambaeChar, flamboChar, floraChar, floriChar, hemoChar, keraChar, lavaeChar,
-    ovaChar,
+    ovaChar, stoniChar,
     lumiChar, emberChar, mariChar, necroChar, noraChar, solareChar, siriChar,
     zythChar, hydroChar, vaporaChar, blazoChar, blaziriChar, pheoChar, leafiChar, leafyxChar, shrubiChar,
     liquiChar, riveraChar, marineChar, swampaChar, zappitChar, umbrinChar, glintChar,
     voltinChar, shadewispChar, rayletChar, rappitChar, umbraChar, aurenChar,
     cindraChar, pyrelChar, fysiChar, thornshadeChar, briarChar, nightbloomChar
 ].map(character => [character.charName.toLowerCase(), character]));
+for (const [name, character] of characterCatalog) {
+    charactersByName.set(name, character);
+}
 
 export function createRandomInventory(possibleCards, count) {
     if (!Number.isSafeInteger(count) || count < 1) {

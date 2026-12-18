@@ -4,6 +4,7 @@ import { lucas } from '../../data/floral/opponents/lucas.js';
 import { lucy } from '../../data/floral/opponents/lucy.js';
 import { order as coralOrder } from '../../data/coral/order.js';
 import { order as fireOrder } from '../../data/fire/order.js';
+import { order as grimOrder } from '../../data/grim/order.js';
 import { liam } from '../../data/coral/opponents/liam.js';
 import { lorah } from '../../data/coral/opponents/lorah.js';
 import { marie } from '../../data/coral/opponents/marie.js';
@@ -13,7 +14,22 @@ import { kris } from '../../data/fire/opponents/kris.js';
 import { joseph } from '../../data/fire/opponents/joseph.js';
 import { ethan } from '../../data/fire/opponents/ethan.js';
 import { isaiah } from '../../data/fire/opponents/isaiah.js';
+import { avery } from '../../data/grim/opponents/avery.js';
+import { beckett } from '../../data/grim/opponents/beckett.js';
+import { callum } from '../../data/grim/opponents/callum.js';
+import { delaney } from '../../data/grim/opponents/delaney.js';
+import { ellis } from '../../data/grim/opponents/ellis.js';
+import { finley } from '../../data/grim/opponents/finley.js';
+import { order as skyOrder } from '../../data/sky/order.js';
+import { aether } from '../../data/sky/opponents/aether.js';
+import { aurora } from '../../data/sky/opponents/aurora.js';
+import { cirrus } from '../../data/sky/opponents/cirrus.js';
+import { solara } from '../../data/sky/opponents/solara.js';
+import { stratus } from '../../data/sky/opponents/stratus.js';
+import { tempest } from '../../data/sky/opponents/tempest.js';
+import { zephyr } from '../../data/sky/opponents/zephyr.js';
 import renderCharacter from '../utils/renderCharacter.js';
+import { createBattleRewardCalculator } from '../utils/battleRewards.js';
 import { parseRewardChoice } from './rewardChoices.js';
 import {
     getCoralDefeatedCount,
@@ -23,6 +39,12 @@ import {
     getFireDefeatedCount,
     isFireOpponentUnlocked,
     isFireStageUnlocked,
+    getGrimDefeatedCount,
+    isGrimOpponentUnlocked,
+    isGrimStageUnlocked,
+    getSkyDefeatedCount,
+    isSkyOpponentUnlocked,
+    isSkyStageUnlocked,
     isFloralOpponentUnlocked,
     completionDifficulties
 } from './progression.js';
@@ -62,8 +84,41 @@ const opponentData = {
             ethan: { name: 'Ethan', data: ethan },
             isaiah: { name: 'Isaiah', data: isaiah }
         }
+    },
+    grim: {
+        order: grimOrder,
+        defeatedCount: getGrimDefeatedCount,
+        isStageUnlocked: isGrimStageUnlocked,
+        isUnlocked: isGrimOpponentUnlocked,
+        opponents: {
+            avery: { name: 'Avery', data: avery },
+            beckett: { name: 'Beckett', data: beckett },
+            callum: { name: 'Callum', data: callum },
+            delaney: { name: 'Delaney', data: delaney },
+            ellis: { name: 'Ellis', data: ellis },
+            finley: { name: 'Finley', data: finley }
+        }
+    },
+    sky: {
+        order: skyOrder,
+        defeatedCount: getSkyDefeatedCount,
+        isStageUnlocked: isSkyStageUnlocked,
+        isUnlocked: isSkyOpponentUnlocked,
+        opponents: {
+            zephyr: { name: 'Zephyr', data: zephyr },
+            cirrus: { name: 'Cirrus', data: cirrus },
+            aurora: { name: 'Aurora', data: aurora },
+            stratus: { name: 'Stratus', data: stratus },
+            solara: { name: 'Solara', data: solara },
+            tempest: { name: 'Tempest', data: tempest },
+            aether: { name: 'Aether', data: aether }
+        }
     }
 };
+const getBattleReward = createBattleRewardCalculator(
+    opponentData,
+    (stageId, opponentId) => opponentData[stageId]?.opponents?.[opponentId]?.data
+);
 const difficulties = [
     ...completionDifficulties.map(key => ({
         key,
@@ -244,13 +299,18 @@ function createOpponentCard(
     const details = document.createElement('div');
     details.className = 'opponent-difficulties';
     for (const difficulty of stageDifficulties) {
+        const difficultyDetails = opponent.data[difficulty.key];
         details.append(
             createDifficultyDetails(
                 stageId,
                 opponentId,
                 opponent.name,
                 difficulty,
-                opponent.data[difficulty.key],
+                {
+                    ...difficultyDetails,
+                    coins: getBattleReward(stageId, opponentId, difficulty.key, 'coins'),
+                    exp: getBattleReward(stageId, opponentId, difficulty.key, 'exp')
+                },
                 isUnlocked
             )
         );
@@ -271,7 +331,9 @@ function initializeStage(stageId) {
     const dialogId = {
         floral: 'sideDiv',
         coral: 'sideDiv2',
-        fire: 'sideDiv3'
+        fire: 'sideDiv3',
+        grim: 'sideDiv4',
+        sky: 'sideDiv5'
     }[stageId];
     const stageDialog = document.querySelector(`#${dialogId}`);
     const closeButton = stageDialog?.querySelector('.stage-dialog-close');
@@ -387,7 +449,7 @@ function initializeStage(stageId) {
 
 }
 
-for (const stageId of ['floral', 'coral', 'fire']) {
+for (const stageId of ['floral', 'coral', 'fire', 'grim', 'sky']) {
     try {
         initializeStage(stageId);
     } catch (error) {

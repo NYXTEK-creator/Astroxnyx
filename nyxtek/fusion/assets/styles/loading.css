@@ -1,0 +1,85 @@
+.loading-page {
+    display: grid;
+    place-items: center;
+    min-height: 100vh;
+    min-height: 100svh;
+    margin: 0;
+    padding: 1rem;
+    color: aliceblue;
+}
+
+.loading-screen {
+    display: grid;
+    justify-items: center;
+    gap: 1rem;
+}
+
+.loading-screen .title {
+    margin: 0;
+    font-family: 'Orbitron', 'Segoe UI', sans-serif;
+    text-shadow: 0 0 0.75rem rgb(255 255 255 / 45%);
+}
+
+.element-orbit {
+    position: relative;
+    width: clamp(12rem, 60vw, 17rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    animation: element-orbit-spin 12s linear infinite;
+    box-shadow: 0 0 2rem rgb(127 219 255 / 12%), inset 0 0 2rem rgb(127 219 255 / 8%);
+}
+
+.element-stone {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: clamp(2.25rem, 12vw, 3.5rem);
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%) rotate(var(--stone-angle)) translateY(-5.2rem);
+    transform-origin: center;
+}
+
+.element-stone img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 0 0.55rem rgb(255 255 255 / 60%));
+    animation: element-stone-counter-spin 12s linear infinite;
+}
+
+.loading-text {
+    margin: 0;
+    font-family: 'Orbitron', 'Segoe UI', sans-serif;
+    font-size: clamp(1rem, 4vw, 1.35rem);
+    letter-spacing: 0.12em;
+    text-shadow: 0 0 0.5rem rgb(255 255 255 / 40%);
+}
+
+@keyframes element-orbit-spin {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes element-stone-counter-spin {
+    from {
+        transform: rotate(var(--counter-angle));
+    }
+
+    to {
+        transform: rotate(calc(var(--counter-angle) - 360deg));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .element-orbit,
+    .element-stone img {
+        animation-duration: 60s;
+    }
+}

@@ -5,7 +5,9 @@ const nextButton = document.querySelector('#next-stage');
 for (const [stageId, dialogId] of [
     ['floral', 'sideDiv'],
     ['coral', 'sideDiv2'],
-    ['fire', 'sideDiv3']
+    ['fire', 'sideDiv3'],
+    ['grim', 'sideDiv4'],
+    ['sky', 'sideDiv5']
 ]) {
     const stageButton = document.querySelector(`#${stageId}Btn`);
     const stageDialog = document.querySelector(`#${dialogId}`);
@@ -34,7 +36,7 @@ if (stageScroller instanceof HTMLElement &&
     previousButton instanceof HTMLButtonElement &&
     nextButton instanceof HTMLButtonElement) {
     const stages = [...stageScroller.querySelectorAll(
-        ':scope > .floral-stage, :scope > .coral-stage, :scope > .fire-stage'
+        ':scope > .floral-stage, :scope > .coral-stage, :scope > .fire-stage, :scope > .grim-stage, :scope > .sky-stage'
     )];
 
     function getCurrentStageIndex() {

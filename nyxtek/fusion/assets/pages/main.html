@@ -5,7 +5,48 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Fusion Cards</title>
-    <link rel="icon" type="image/png" href="../images/icons/gameicon.png">
+    <link rel="icon" type="image/x-icon" href="../images/icons/gameicon.ico">
+    <script>
+        try {
+            const profile = JSON.parse(
+                window.localStorage.getItem('fusion-profile') ?? 'null'
+            );
+            const hasStarterProfile = Boolean(
+                profile &&
+                typeof profile === 'object' &&
+                ['fire', 'water', 'nature', 'electric', 'dark', 'light']
+                    .includes(profile.type) &&
+                typeof profile.playerName === 'string' &&
+                profile.playerName.trim() &&
+                Array.isArray(profile.inventory) &&
+                profile.inventory.length > 0 &&
+                profile.inventory.every(card =>
+                    typeof card === 'string'
+                        ? /^[a-z][a-z0-9-]*$/i.test(card)
+                        : card &&
+                            typeof card === 'object' &&
+                            typeof card.id === 'string' &&
+                            card.id.length > 0 &&
+                            typeof card.name === 'string' &&
+                            /^[a-z][a-z0-9-]*$/i.test(card.name) &&
+                            Number.isSafeInteger(card.level) &&
+                            card.level >= 1 &&
+                            Number.isSafeInteger(card.experience) &&
+                            card.experience >= 0 &&
+                            card.experience < card.level ** 2 + 13 * card.level + 86 &&
+                            (card.enhancement === undefined ||
+                                (Number.isSafeInteger(card.enhancement) &&
+                                    card.enhancement >= 0))
+                )
+            );
+            if (!hasStarterProfile) {
+                window.location.replace('../../index.html');
+            }
+        } catch (error) {
+            console.error('Could not validate the saved player profile.', error);
+            window.location.replace('../../index.html');
+        }
+    </script>
     <script type="module" src="../animations/background.js"></script>
     <script type="module" src="../scripts/game/navigate.js"></script>
     <script type="module" src="../scripts/utils/cardDetailsBootstrap.js"></script>
@@ -24,6 +65,7 @@
         <button id="deck" class="button" data-navigate="deck.html"><p>Deck</p></button>
         <button id="shop" class="button" data-navigate="shop.html"><p>Shop</p></button>
         <button id="adventure" class="button" data-navigate="adventure.html"><p>Adventure</p></button>
+        <button id="ranked" class="button" data-navigate="ranked.html"><p>Online Ranked</p></button>
         <button id="profile_image" class="button" type="button" aria-label="Open profile" aria-haspopup="dialog" aria-expanded="false">
             <img id="profile-picture" src="../images/profile.jpg" class="transImg" alt="Profile picture">
         </button>

@@ -13,7 +13,7 @@ import {
 } from '../utils/cardProgression.js';
 
 const SHOP_CARD_COST = 1200;
-const SHOP_CARD_GEM_COST = 30;
+const SHOP_CARD_GEM_COST = 50;
 const ELEMENTAL_STONE_CARD_COST = 10;
 const coinAmount = document.querySelector('#coin-amount');
 const gemAmount = document.querySelector('#gem-amount');
@@ -147,24 +147,74 @@ function handleTrade(sourceCurrency, sourceAmount, targetCurrency, targetAmount,
     }
 }
 
-function getRatingTwoChance(level) {
+function getRatingChances(level, currencyType) {
+    if (currencyType === 'gems') {
+        if (level <= 5) {
+            return [[1, 0.25], [2, 0.75]];
+        }
+        if (level <= 10) {
+            return [[2, 0.9], [3, 0.1]];
+        }
+        if (level <= 15) {
+            return [[2, 0.75], [3, 0.25]];
+        }
+        if (level <= 20) {
+            return [[2, 0.5], [3, 0.5]];
+        }
+        if (level <= 25) {
+            return [[2, 0.25], [3, 0.75]];
+        }
+        return [[3, 1]];
+    }
+    if (level >= 41) {
+        return [[3, 1]];
+    }
+    if (level >= 36) {
+        return [[2, 0.25], [3, 0.75]];
+    }
+    if (level >= 31) {
+        return [[2, 0.5], [3, 0.5]];
+    }
+    if (level >= 26) {
+        return [[2, 0.75], [3, 0.25]];
+    }
+    if (level >= 21) {
+        return [[2, 0.9], [3, 0.1]];
+    }
     if (level < 5) {
-        return 0.1;
+        return [[1, 0.9], [2, 0.1]];
     }
     if (level < 10) {
-        return 0.25;
+        return [[1, 0.75], [2, 0.25]];
     }
     if (level < 15) {
-        return 0.5;
+        return [[1, 0.5], [2, 0.5]];
     }
-    if (level <= 20) {
-        return 0.75;
-    }
-    return 1;
+    return [[1, 0.25], [2, 0.75]];
 }
 
-function getGemRatingTwoChance(level) {
-    return level <= 5 ? 0.75 : 1;
+function getRandomRating(level, currencyType, availableRatings) {
+    const eligibleChances = getRatingChances(level, currencyType)
+        .filter(([rating]) => availableRatings.includes(rating));
+    if (eligibleChances.length === 0 && availableRatings.length > 0) {
+        return Math.max(...availableRatings);
+    }
+    const totalChance = eligibleChances.reduce(
+        (total, [, chance]) => total + chance,
+        0
+    );
+    if (totalChance <= 0) {
+        throw new Error('No cards are configured for the selected rating.');
+    }
+
+    let roll = Math.random() * totalChance;
+    for (const [rating, chance] of eligibleChances) {
+        roll -= chance;
+        if (roll < 0) {
+            return rating;
+        }
+    }
+    return eligibleChances[eligibleChances.length - 1][0];
 }
 
 function getRandomItem(items) {
@@ -191,12 +241,18 @@ async function buyRandomCard(currencyType, elementType = null) {
 
     try {
         const playerLevel = getPlayerLevel();
-        const ratingTwoChance = isElementalStone
-            ? getRatingTwoChance(playerLevel)
-            : currencyType === 'coins'
-                ? getRatingTwoChance(playerLevel)
-                : getGemRatingTwoChance(playerLevel);
-        const rating = Math.random() < ratingTwoChance ? 2 : 1;
+        const availableRatings = isElementalStone
+            ? [1, 2, 3].filter(rating =>
+                getCardNamesByType(elementType).some(name =>
+                    getCardNamesByRating(rating).includes(name)
+                )
+            )
+            : [1, 2, 3];
+        const rating = getRandomRating(
+            playerLevel,
+            isElementalStone ? 'stones' : currencyType,
+            availableRatings
+        );
         const cardPool = isElementalStone
             ? getCardNamesByType(elementType).filter(
                 name => getCardNamesByRating(rating).includes(name)
@@ -242,7 +298,7 @@ async function buyRandomCard(currencyType, elementType = null) {
                 ? `You need 10 ${elementType} stones to buy an elemental card.`
                 : currencyType === 'coins'
                     ? 'You need 1,200 coins to buy a card.'
-                    : 'You need 30 gems to buy a card.';
+                    : 'You need 50 gems to buy a card.';
         } else {
             console.error('Could not complete the shop card purchase.', error);
             purchaseMessage.textContent = 'The purchase could not be completed.';

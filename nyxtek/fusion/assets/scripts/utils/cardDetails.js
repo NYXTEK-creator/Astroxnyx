@@ -24,7 +24,8 @@ const effectLabels = {
     'rand-heal': 'Random ally heal',
     'aoe-heal': 'Area heal',
     'aoe-purify': 'Area opponent damage reduction',
-    'reduce-rand': 'Random enemy damage reduction'
+    'reduce-rand': 'Random enemy damage reduction',
+    'confuse-target': 'Confuse a target: 50% chance to miss, 50% chance to attack an ally'
 };
 
 let cardDetailsInitialized = false;
@@ -98,7 +99,9 @@ export function initializeCardDetails() {
         const readableType = specialType.replaceAll('-', ' ');
         const isHealing = ['self-heal', 'rand-heal', 'aoe-heal']
             .includes(specialType);
-        const amountLabel = ['reduce-rand', 'aoe-purify'].includes(specialType)
+        const amountLabel = specialType === 'confuse-target'
+            ? '50% miss / 50% attacks an ally'
+            : ['reduce-rand', 'aoe-purify'].includes(specialType)
             ? `${Math.abs(specialDamage)}% damage reduction`
             : isHealing
                 ? `${Math.abs(specialDamage)} healing`
@@ -198,6 +201,9 @@ export function initializeCardDetails() {
         if (event.target.closest('.battle-target-selectable')) {
             return;
         }
+        if (event.target.closest('.battle-hand-card')) {
+            return;
+        }
         const card = event.target.closest('[data-special-type][data-special-damage]');
         if (card instanceof HTMLElement && card.dataset.specialType !== 'target') {
             showCardDetails(card);
@@ -211,9 +217,10 @@ export function initializeCardDetails() {
         if (!(event.target instanceof Element)) {
             return;
         }
-        const card = event.target.closest('[data-special-type][data-special-damage]') ??
-            (event.target.closest('.battle-hand-card')
-                ?.querySelector('[data-special-type][data-special-damage]') ?? null);
+        if (event.target.closest('.battle-hand-card')) {
+            return;
+        }
+        const card = event.target.closest('[data-special-type][data-special-damage]');
         if (card instanceof HTMLElement && card.dataset.specialType !== 'target') {
             event.preventDefault();
             showCardDetails(card);

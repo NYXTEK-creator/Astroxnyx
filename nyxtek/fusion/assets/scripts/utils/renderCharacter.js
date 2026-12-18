@@ -8,6 +8,8 @@ import { getCardExperienceForLevel } from '../game/saves.js';
 import { getCharacterByName } from '../../data/characters/index.js';
 import { typesByName } from '../../data/types/index.js';
 
+const CHARACTER_HEALTH_MULTIPLIER = 0.9;
+
 export default async function renderCharacter(
     name,
     target = document.querySelector('#card-container'),
@@ -103,23 +105,67 @@ export default async function renderCharacter(
     const enhancementMultiplier = 1 + enhancementOverride * 0.125;
     const statMultiplier = levelMultiplier * enhancementMultiplier;
     const damage = Math.round(character.damage * statMultiplier);
-    const health = Math.round(character.health * statMultiplier);
+    const baseHealth = Math.max(
+        1,
+        Math.round(character.health * CHARACTER_HEALTH_MULTIPLIER)
+    );
+    const health = Math.round(baseHealth * statMultiplier);
     const special = character.special;
     const specialType = String(special?.type).toLowerCase();
+    const combatType = String(character.mainType ?? character.charType).toLowerCase();
     const specialTypes = [
         'aoe', 'direct', 'rand', 'target', 'scorch',
-        'self-heal', 'rand-heal', 'aoe-heal', 'aoe-purify', 'reduce-rand'
+        'self-heal', 'rand-heal', 'aoe-heal', 'aoe-purify', 'reduce-rand',
+        'confuse-target'
     ];
-    if (!special || !Number.isInteger(special.charge) ||
-        special.charge < 1 || special.charge > 5 ||
-        !specialTypes.includes(specialType) ||
-        !Number.isFinite(special.damage) ||
-        ([
-            'self-heal', 'rand-heal', 'aoe-heal', 'aoe-purify', 'reduce-rand'
-        ].includes(specialType)
-            ? special.damage > 0
-            : special.damage < 0)) {
-        throw new Error(`Special charge data for "${characterName}" is invalid.`);
+    const specialDataErrors = [];
+    if (!special || typeof special !== 'object') {
+        specialDataErrors.push('special data is missing');
+    } else {
+        if (!Number.isInteger(special.charge) ||
+            special.charge < 1 || special.charge > 5) {
+            specialDataErrors.push('charge must be a whole number from 1 to 5');
+        }
+        if (!specialTypes.includes(specialType)) {
+            specialDataErrors.push(`unsupported special type "${specialType}"`);
+        }
+        if (['reduce-rand', 'aoe-purify'].includes(specialType) &&
+            combatType !== 'light') {
+            specialDataErrors.push(`${specialType} requires Light combat type`);
+        }
+        if (['rand-heal', 'aoe-heal'].includes(specialType) &&
+            combatType !== 'nature') {
+            specialDataErrors.push(`${specialType} requires Nature combat type`);
+        }
+        if (specialType === 'self-heal' && combatType !== 'water') {
+            specialDataErrors.push('self-heal requires Water combat type');
+        }
+        if (!Number.isFinite(special.damage)) {
+            specialDataErrors.push('special damage must be a number');
+        } else if (specialTypes.includes(specialType)) {
+            const healingOrReductionTypes = [
+                'self-heal', 'rand-heal', 'aoe-heal', 'aoe-purify', 'reduce-rand'
+            ];
+            const invalidDamage = specialType === 'confuse-target'
+                ? special.damage !== 0
+                : healingOrReductionTypes.includes(specialType)
+                    ? special.damage > 0
+                    : special.damage < 0;
+            if (invalidDamage) {
+                specialDataErrors.push(
+                    specialType === 'confuse-target'
+                        ? 'confuse-target damage must be 0'
+                        : healingOrReductionTypes.includes(specialType)
+                            ? `${specialType} damage must be zero or negative`
+                            : `${specialType} damage must be zero or positive`
+                );
+            }
+        }
+    }
+    if (specialDataErrors.length > 0) {
+        throw new Error(
+            `Special data for "${characterName}" is invalid: ${specialDataErrors.join('; ')}.`
+        );
     }
     const specialDamage = Math.round(special.damage * statMultiplier);
     if (!Number.isSafeInteger(damage) || damage < 0 ||
@@ -170,8 +216,13 @@ export default async function renderCharacter(
     }
 
     const card = document.createElement('div');
-    const cardStyleType = typeName === 'vine' ? 'nature' : typeName;
-    card.className = `${cardStyleType}Card`;
+    const cardStyleType = typeName === 'vine' ? 'nature'
+        : typeName === 'deity' ? 'light'
+            : typeName === 'cloud' ? 'water'
+                : typeName;
+    // Keep the real type class for type-specific hooks and add the visual
+    // base type class so Deity/Cloud inherit Light/Water card styling.
+    card.className = [...new Set([`${typeName}Card`, `${cardStyleType}Card`])].join(' ');
     if (!target.closest('.battle-hand-card, .battle-slot')) {
         card.tabIndex = 0;
         card.setAttribute('role', 'button');
@@ -187,7 +238,7 @@ export default async function renderCharacter(
     card.dataset.rating = String(rankNum);
     card.dataset.rank = starRanks[0];
     card.dataset.baseDamage = String(character.damage);
-    card.dataset.baseHealth = String(character.health);
+    card.dataset.baseHealth = String(baseHealth);
     card.dataset.baseSpecialDamage = String(special.damage);
     card.dataset.typeStrength = mainTypeData.strength;
     card.dataset.typeWeakness = mainTypeData.weakness;
@@ -271,6 +322,8 @@ function createChargeBar(special, type, specialDamage) {
     const effectLabel = ['self-heal', 'rand-heal', 'aoe-heal']
         .includes(specialType)
         ? `${Math.abs(specialDamage)} healing`
+        : specialType === 'confuse-target'
+            ? '50% miss; 50% attacks ally'
         : ['reduce-rand', 'aoe-purify'].includes(specialType)
             ? `${Math.abs(specialDamage)}% damage reduction`
             : `${specialDamage} special damage`;

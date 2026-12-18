@@ -9,13 +9,16 @@ import {
     isPlayerNameTaken,
     saveProfileImage,
     saveStarterInventory,
-    getCurrencies,
     resetPlayerAccount
 } from './saves.js';
-import { resetCoralProgress, resetFireProgress, resetFloralProgress } from './progression.js';
+import {
+    resetCoralProgress,
+    resetFireProgress,
+    resetFloralProgress,
+    resetGrimProgress,
+    resetSkyProgress
+} from './progression.js';
 import { level as levelConfig } from '../../data/game/level.js';
-
-getCurrencies();
 
 const profileName = document.querySelector('#profile');
 const profilePanelName = document.querySelector('#profile-name');
@@ -177,7 +180,9 @@ if (resetAccountButton instanceof HTMLButtonElement) {
             resetFloralProgress();
             resetCoralProgress();
             resetFireProgress();
-            window.location.replace('../../index.html');
+            resetGrimProgress();
+            resetSkyProgress();
+            window.location.replace('setup.html');
         } catch (error) {
             console.error('Could not reset the player account.', error);
             if (resetAccountStatus instanceof HTMLElement) {
@@ -190,8 +195,12 @@ if (resetAccountButton instanceof HTMLButtonElement) {
 
 function returnToGameIfSetupIsComplete() {
     if (document.querySelector('#finish') && hasSavedProfile()) {
-        window.location.replace('assets/pages/main.html');
+        window.location.replace('main.html');
     }
+}
+
+if (document.querySelector('#main') && !hasSavedProfile()) {
+    window.location.replace('setup.html');
 }
 
 returnToGameIfSetupIsComplete();
@@ -247,7 +256,7 @@ if (finishButton) {
             return;
         }
 
-        window.location.replace('assets/pages/main.html');
+        window.location.replace('main.html');
     });
 }
 

@@ -4,6 +4,15 @@ import { lucas } from '../../data/floral/opponents/lucas.js';
 import { lucy } from '../../data/floral/opponents/lucy.js';
 import { order as coralOrder } from '../../data/coral/order.js';
 import { order as fireOrder } from '../../data/fire/order.js';
+import { order as grimOrder } from '../../data/grim/order.js';
+import { order as skyOrder } from '../../data/sky/order.js';
+import { aether } from '../../data/sky/opponents/aether.js';
+import { aurora } from '../../data/sky/opponents/aurora.js';
+import { cirrus } from '../../data/sky/opponents/cirrus.js';
+import { solara } from '../../data/sky/opponents/solara.js';
+import { stratus } from '../../data/sky/opponents/stratus.js';
+import { tempest } from '../../data/sky/opponents/tempest.js';
+import { zephyr } from '../../data/sky/opponents/zephyr.js';
 import { liam } from '../../data/coral/opponents/liam.js';
 import { lorah } from '../../data/coral/opponents/lorah.js';
 import { marie } from '../../data/coral/opponents/marie.js';
@@ -13,6 +22,12 @@ import { kris } from '../../data/fire/opponents/kris.js';
 import { joseph } from '../../data/fire/opponents/joseph.js';
 import { ethan } from '../../data/fire/opponents/ethan.js';
 import { isaiah } from '../../data/fire/opponents/isaiah.js';
+import { avery } from '../../data/grim/opponents/avery.js';
+import { beckett } from '../../data/grim/opponents/beckett.js';
+import { callum } from '../../data/grim/opponents/callum.js';
+import { delaney } from '../../data/grim/opponents/delaney.js';
+import { ellis } from '../../data/grim/opponents/ellis.js';
+import { finley } from '../../data/grim/opponents/finley.js';
 import { fire } from '../../data/types/fire.js';
 import { nature } from '../../data/types/nature.js';
 import { water } from '../../data/types/water.js';
@@ -32,6 +47,7 @@ import {
     getPlayerExperience,
     getPlayerLevel,
     getPlayerName,
+    getPlayerType,
     getProfileImage
 } from './saves.js';
 import {
@@ -40,13 +56,57 @@ import {
     isFloralOpponentUnlocked,
     recordCoralVictory,
     recordFireVictory,
-    recordFloralVictory
+    recordFloralVictory,
+    isGrimOpponentUnlocked,
+    recordGrimVictory,
+    isSkyOpponentUnlocked,
+    recordSkyVictory
 } from './progression.js';
 import renderCharacter, { fitCardTitle } from '../utils/renderCharacter.js';
+import { createBattleRewardCalculator } from '../utils/battleRewards.js';
+import { RANKED_API_BASE_URL } from './rankedConfig.js';
 
 initializeCardDetails();
 import { parseRewardChoice } from './rewardChoices.js';
 import { initializeCardDetails } from '../utils/cardDetails.js';
+
+const query = new URLSearchParams(window.location.search);
+const rankedMatchId = query.get('rankedMatch');
+let rankedMatch = null;
+if (rankedMatchId) {
+    try {
+        rankedMatch = JSON.parse(
+            window.sessionStorage.getItem('fusion-ranked-match') ?? 'null'
+        );
+    } catch (error) {
+        console.error('Could not read the ranked match.', error);
+    }
+    if (!rankedMatch || rankedMatch.id !== rankedMatchId ||
+        ![0, 1].includes(rankedMatch.seat) ||
+        !Number.isSafeInteger(rankedMatch.seed) ||
+        typeof rankedMatch.opponent?.name !== 'string' ||
+        !['fire', 'water', 'nature', 'electric', 'dark', 'light']
+            .includes(rankedMatch.opponent.type) ||
+        !Number.isSafeInteger(rankedMatch.opponent.level) ||
+        rankedMatch.opponent.level < 1 ||
+        !Array.isArray(rankedMatch.opponent.deck) ||
+        rankedMatch.opponent.deck.length === 0 ||
+        rankedMatch.opponent.deck.length > 15 ||
+        rankedMatch.opponent.deck.some(card =>
+            !card ||
+            typeof card.id !== 'string' ||
+            typeof card.name !== 'string' ||
+            !/^[a-z][a-z0-9-]*$/i.test(card.name) ||
+            !Number.isSafeInteger(card.level) ||
+            card.level < 1
+        )) {
+        throw new Error('The ranked match data is missing or invalid.');
+    }
+    const quitDescription = document.querySelector('#battle-quit-dialog p');
+    if (quitDescription instanceof HTMLElement) {
+        quitDescription.textContent = 'Quitting this match counts as a ranked loss.';
+    }
+}
 
 const opponentData = {
     lucas: { name: 'Lucas', data: lucas },
@@ -60,11 +120,42 @@ const opponentData = {
     kris: {name: 'Kris', data: kris},
     joseph: {name: "Joseph", data: joseph},
     ethan: { name: 'Ethan', data: ethan },
-    isaiah: { name: 'Isaiah', data: isaiah }
+    isaiah: { name: 'Isaiah', data: isaiah },
+    avery: { name: 'Avery', data: avery },
+    beckett: { name: 'Beckett', data: beckett },
+    callum: { name: 'Callum', data: callum },
+    delaney: { name: 'Delaney', data: delaney },
+    ellis: { name: 'Ellis', data: ellis },
+    finley: { name: 'Finley', data: finley },
+    zephyr: { name: 'Zephyr', data: zephyr },
+    cirrus: { name: 'Cirrus', data: cirrus },
+    aurora: { name: 'Aurora', data: aurora },
+    stratus: { name: 'Stratus', data: stratus },
+    solara: { name: 'Solara', data: solara },
+    tempest: { name: 'Tempest', data: tempest },
+    aether: { name: 'Aether', data: aether },
+    ...(rankedMatch ? {
+        online: {
+            name: rankedMatch.opponent.name,
+            data: {
+                type: rankedMatch.opponent.type,
+                easy: {
+                    level: rankedMatch.opponent.level,
+                    coins: 0,
+                    exp: 0,
+                    value: 1,
+                    firstTime: [],
+                    reward: [],
+                    inventory: rankedMatch.opponent.deck
+                }
+            }
+        }
+    } : {})
 };
 const specialTypes = new Set([
     'aoe', 'direct', 'rand', 'target', 'scorch',
-    'self-heal', 'rand-heal', 'aoe-heal', 'aoe-purify', 'reduce-rand'
+    'self-heal', 'rand-heal', 'aoe-heal', 'aoe-purify', 'reduce-rand',
+    'confuse-target'
 ]);
 const healingSpecialTypes = new Set([
     'self-heal', 'rand-heal', 'aoe-heal'
@@ -93,9 +184,35 @@ const stageData = {
         order: fireOrder,
         isUnlocked: isFireOpponentUnlocked,
         recordVictory: recordFireVictory
+    },
+    grim: {
+        order: grimOrder,
+        isUnlocked: isGrimOpponentUnlocked,
+        recordVictory: recordGrimVictory
+    },
+    sky: {
+        order: skyOrder,
+        isUnlocked: isSkyOpponentUnlocked,
+        recordVictory: recordSkyVictory
     }
 };
+const getBattleReward = createBattleRewardCalculator(
+    stageData,
+    (battleStageId, opponentId) => opponentData[opponentId]?.data
+);
 const damageStatAnimations = new WeakMap();
+let combatRandomState = rankedMatch?.seed ?? 1;
+
+function getCombatRandom() {
+    if (!rankedMatch) {
+        return Math.random();
+    }
+    combatRandomState = (combatRandomState + 0x6D2B79F5) | 0;
+    let value = combatRandomState;
+    value = Math.imul(value ^ (value >>> 15), value | 1);
+    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+}
 
 const opponentProfileName = document.querySelector('#opponent-profile-name');
 const opponentProfileLevel = document.querySelector('#opponent-profile-level');
@@ -172,14 +289,19 @@ function getHealthBar(id, side, label) {
 const playerHealthElements = getHealthBar('player-health', 'player', 'Player');
 const opponentHealthElements = getHealthBar('opponent-health', 'opponent', 'Opponent');
 
-const query = new URLSearchParams(window.location.search);
-const stageId = query.get('stage') ?? 'floral';
-const opponentId = query.get('opponent');
-const difficulty = query.get('difficulty');
+const stageId = rankedMatch ? 'ranked' : query.get('stage') ?? 'floral';
+const opponentId = rankedMatch ? 'online' : query.get('opponent');
+const difficulty = rankedMatch ? 'easy' : query.get('difficulty');
 const difficulties = new Set([
     'easy', 'normal', 'hard', 'erect', 'nightmare'
 ]);
-const stage = stageData[stageId];
+const stage = rankedMatch
+    ? {
+        order: ['online'],
+        isUnlocked: () => true,
+        recordVictory: () => {}
+    }
+    : stageData[stageId];
 
 if (!stage || !opponentId || !stage.order.includes(opponentId) ||
     !difficulty || !difficulties.has(difficulty)) {
@@ -325,6 +447,8 @@ if (!stage.isUnlocked(opponentId, difficulty)) {
     let opponentHealth = Number(opponentHealthElements.bar.getAttribute('aria-valuemax'));
     let battleFinished = false;
     let turnLocked = false;
+    let rankedRound = 1;
+    let rankedResultReported = false;
 
     function getEmptySlot(slots) {
         return slots.filter(slot => !slot.dataset.occupied);
@@ -377,6 +501,102 @@ if (!stage.isUnlocked(opponentId, difficulty)) {
         const choices = getLivingUnits(slots);
         if (choices.length === 0) {
             return Promise.resolve(null);
+        }
+
+        async function requestRanked(path, options = {}) {
+            const token = window.localStorage.getItem('fusion-ranked-token');
+            if (!token) {
+                throw new Error('Ranked player authentication is missing.');
+            }
+            const controller = new AbortController();
+            const timeout = window.setTimeout(() => controller.abort(), 15000);
+            try {
+                const response = await fetch(
+                    `${RANKED_API_BASE_URL}${path}`,
+                    {
+                        ...options,
+                        signal: controller.signal,
+                        headers: {
+                            Authorization: `Bearer ${token}`,
+                            ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+                            ...options.headers
+                        }
+                    }
+
+                    async function chooseRankedTarget(slots, actorSeat, attackerLaneIndex) {
+                        const choices = getLivingUnits(slots);
+                        if (choices.length <= 1) {
+                            return choices[0] ?? null;
+                        }
+                        const actionId = `${rankedRound}:${actorSeat}:${attackerLaneIndex}`;
+                        if (actorSeat === rankedMatch.seat) {
+                            const target = await chooseTarget(slots);
+                            if (!target) {
+                                return null;
+                            }
+                            await requestRanked(
+                                `/api/matches/${encodeURIComponent(rankedMatch.id)}/target`,
+                                {
+                                    method: 'POST',
+                                    body: JSON.stringify({
+                                        round: rankedRound,
+                                        actionId,
+                                        slot: slots.indexOf(target.slot)
+                                    })
+                                }
+                            );
+                            return target;
+                        }
+
+                        turnStatus.textContent = 'Waiting for your opponent to choose a target...';
+                        while (!battleFinished) {
+                            const state = await requestRanked(
+                                `/api/matches/${encodeURIComponent(rankedMatch.id)}?round=${rankedRound}`
+                            );
+                            if (state.status === 'complete') {
+                                const winner = state.result?.winner ??
+                                    state.result?.winnerSeat ?? state.winner;
+                                finishBattle(
+                                    winner === null || winner === 'draw'
+                                        ? 'draw'
+                                        : winner === rankedMatch.seat ? 'victory' : 'defeat'
+                                );
+                                return null;
+                            }
+                            const targetChoice = Array.isArray(state.targetChoices)
+                                ? state.targetChoices.find(choice =>
+                                    choice.actionId === actionId &&
+                                    choice.round === rankedRound &&
+                                    choice.actorSeat === actorSeat
+                                )
+                                : null;
+                            if (targetChoice) {
+                                if (!Number.isSafeInteger(targetChoice.slot) ||
+                                    targetChoice.slot < 0 || targetChoice.slot >= slots.length) {
+                                    throw new Error('The opponent target choice is invalid.');
+                                }
+                                return choices.find(choice =>
+                                    slots.indexOf(choice.slot) === targetChoice.slot
+                                ) ?? null;
+                            }
+                            await new Promise(resolve => window.setTimeout(resolve, 750));
+                        }
+                        return null;
+                    }
+                );
+                const result = await response.json().catch(() => null);
+                if (!response.ok) {
+                    throw new Error(
+                        result?.error ?? `Ranked server returned HTTP ${response.status}.`
+                    );
+                }
+                if (!result || typeof result !== 'object') {
+                    throw new Error('The ranked server returned an invalid response.');
+                }
+                return result;
+            } finally {
+                window.clearTimeout(timeout);
+            }
         }
         if (choices.length === 1) {
             return Promise.resolve(choices[0]);
@@ -942,14 +1162,22 @@ if (!stage.isUnlocked(opponentId, difficulty)) {
                 return false;
             }
             targets = [{ slot: target, ...targetUnit }];
-        } else if (specialType === 'target') {
+        } else if (specialType === 'target' || specialType === 'confuse-target') {
             const livingEnemies = getLivingUnits(defendingSlots);
             if (livingEnemies.length === 0) {
                 return false;
             }
-            const target = isPlayer
-                ? await chooseTarget(defendingSlots)
-                : livingEnemies[Math.floor(Math.random() * livingEnemies.length)];
+            const target = rankedMatch
+                ? await chooseRankedTarget(
+                    defendingSlots,
+                    isPlayer ? rankedMatch.seat : 1 - rankedMatch.seat,
+                    unit.index
+                )
+                : isPlayer
+                    ? await chooseTarget(defendingSlots)
+                    : livingEnemies[
+                        Math.floor(getCombatRandom() * livingEnemies.length)
+                    ];
             if (!target) {
                 return false;
             }
@@ -963,7 +1191,7 @@ if (!stage.isUnlocked(opponentId, difficulty)) {
             const allySlots = isPlayer ? playerSlots : opponentSlots;
             const livingAllies = getLivingUnits(allySlots);
             targets = livingAllies.length > 0
-                ? [livingAllies[Math.floor(Math.random() * livingAllies.length)]]
+                ? [livingAllies[Math.floor(getCombatRandom() * livingAllies.length)]]
                 : [];
         } else {
             targets = getLivingUnits(defendingSlots);
@@ -972,7 +1200,7 @@ if (!stage.isUnlocked(opponentId, difficulty)) {
             }
             if (specialType === 'rand' || specialType === 'scorch' ||
                 specialType === 'reduce-rand') {
-                targets = [targets[Math.floor(Math.random() * targets.length)]];
+                targets = [targets[Math.floor(getCombatRandom() * targets.length)]];
             }
         }
         if (targets.length === 0) {
@@ -990,6 +1218,7 @@ if (!stage.isUnlocked(opponentId, difficulty)) {
             'self-heal': 'heals itself!',
             'rand-heal': 'heals a random ally!',
             'aoe-heal': 'heals every allied card!',
+            'confuse-target': 'confuses a target!',
             'aoe-purify': 'reduces every opponent’s damage!',
             'reduce-rand': 'reduces a random enemy’s damage!'
         };
@@ -1005,7 +1234,11 @@ if (!stage.isUnlocked(opponentId, difficulty)) {
             return true;
         }
 
-        if (isHealing) {
+        if (specialType === 'confuse-target') {
+            targets.forEach(target => {
+                target.card.dataset.confused = 'true';
+            });
+        } else if (isHealing) {
             await Promise.all(targets.map(target =>
                 healUnit(target.slot, Math.abs(unit.specialDamage))
             ));
@@ -1036,6 +1269,49 @@ if (!stage.isUnlocked(opponentId, difficulty)) {
             return;
         }
         const laneIndex = (isPlayer ? playerSlots : opponentSlots).indexOf(slot);
+        if (unit.card.dataset.confused === 'true') {
+            delete unit.card.dataset.confused;
+            const usingSpecial = Number(unit.card.dataset.currentCharge ?? 0) >=
+                unit.specialCharge;
+            if (usingSpecial) {
+                unit.card.dataset.currentCharge = '0';
+                await depleteChargeDisplay(unit.card, unit.specialCharge);
+            }
+
+            const allies = getLivingUnits(isPlayer ? playerSlots : opponentSlots)
+                .filter(ally => ally.card !== unit.card);
+            const attacksAlly = getCombatRandom() >= 0.5 && allies.length > 0;
+            if (attacksAlly) {
+                const ally = allies[Math.floor(getCombatRandom() * allies.length)];
+                turnStatus.textContent =
+                    `${unit.card.dataset.characterName} is confused and attacks an ally!`;
+                await animateAoeSpecial(unit.card);
+                if (!battleFinished) {
+                    const baseDamage = usingSpecial && unit.specialDamage > 0
+                        ? unit.specialDamage
+                        : unit.attackDamage;
+                    const damage = Math.round(
+                        baseDamage * (1 - unit.damageReduction / 100)
+                    );
+                    const hit = getEffectiveDamage(unit.card, ally.card, damage);
+                    await damageUnit(ally.slot, hit.damage, hit.label);
+                }
+            } else {
+                turnStatus.textContent =
+                    `${unit.card.dataset.characterName} is confused and misses its turn!`;
+                await animateAoeSpecial(unit.card);
+            }
+
+            if (!usingSpecial && !battleFinished) {
+                const charge = Math.min(
+                    unit.specialCharge,
+                    Number(unit.card.dataset.currentCharge ?? 0) + 1
+                );
+                unit.card.dataset.currentCharge = String(charge);
+                updateChargeDisplay(unit.card, charge, unit.specialCharge);
+            }
+            return;
+        }
         if (Number(unit.card.dataset.currentCharge ?? 0) >= unit.specialCharge &&
             await performSpecial({ ...unit, index: laneIndex, slot }, defendingSlots, isPlayer)) {
             return;
@@ -1189,8 +1465,141 @@ if (!stage.isUnlocked(opponentId, difficulty)) {
         element.classList.add(animationClass);
     }
 
+    function showRankedResult(outcome) {
+        if (battleFinished) {
+            return;
+        }
+        battleFinished = true;
+        turnLocked = true;
+        quitButton.hidden = true;
+        playerHand.hidden = true;
+        playerHand.replaceChildren();
+        playerCardsContainer.classList.remove('player-turn');
+        opponentCardsContainer.classList.remove('opponent-turn');
+
+        const result = document.createElement('dialog');
+        result.className = 'battle-result';
+        result.dataset.outcome = outcome;
+        result.setAttribute('aria-labelledby', 'ranked-result-title');
+        const heading = document.createElement('h2');
+        heading.id = 'ranked-result-title';
+        heading.tabIndex = -1;
+        heading.textContent = {
+            victory: 'Ranked Victory!',
+            defeat: 'Ranked Defeat',
+            draw: 'Ranked Draw',
+            quit: 'Ranked Forfeit'
+        }[outcome];
+        const message = document.createElement('p');
+        message.textContent = outcome === 'quit'
+            ? 'You forfeited the match. The opponent wins.'
+            : 'Your ranked result is being confirmed by the server.';
+        const resultStatus = document.createElement('p');
+        resultStatus.setAttribute('role', 'status');
+        resultStatus.setAttribute('aria-live', 'polite');
+        resultStatus.textContent = 'Submitting match result...';
+        const returnLink = document.createElement('a');
+        returnLink.className = 'button';
+        returnLink.href = 'ranked.html';
+        returnLink.textContent = 'Return to Ranked';
+        const actions = document.createElement('div');
+        actions.className = 'battle-result-actions';
+        actions.append(returnLink);
+        result.append(heading, message, resultStatus, actions);
+        document.body.append(result);
+        result.addEventListener('cancel', event => event.preventDefault());
+        result.showModal();
+        returnLink.focus();
+        turnStatus.textContent = heading.textContent;
+
+        if (rankedResultReported) {
+            return;
+        }
+        rankedResultReported = true;
+
+        async function updateRankedResult() {
+            const state = await requestRanked(
+                `/api/matches/${encodeURIComponent(rankedMatch.id)}`
+            );
+            if (state.status !== 'complete') {
+                return false;
+            }
+            const winner = state.result?.winner ??
+                state.result?.winnerSeat ?? state.winner;
+            const resultName = winner === null || winner === 'draw'
+                ? 'draw'
+                : winner === rankedMatch.seat ? 'victory' : 'defeat';
+            if (resultName !== outcome && outcome !== 'quit') {
+                resultStatus.textContent =
+                    'The server result differed from this device. No ranked points were changed.';
+            } else {
+                const delta = state.result?.ratingChange ??
+                    state.result?.players?.find(
+                        player => player.seat === rankedMatch.seat
+                    )?.ratingChange;
+                resultStatus.textContent = Number.isSafeInteger(delta)
+                    ? `Rank updated ${delta >= 0 ? '+' : ''}${delta} points.`
+                    : 'Ranked result confirmed. Refresh the leaderboard to see your new rank.';
+            }
+            return true;
+        }
+
+        async function submitAndWait() {
+            try {
+                if (await updateRankedResult()) {
+                    return;
+                }
+                const response = await requestRanked(
+                    `/api/matches/${encodeURIComponent(rankedMatch.id)}/result`,
+                    {
+                        method: 'POST',
+                        body: JSON.stringify({ outcome })
+                    }
+                );
+                if (response.status === 'disputed') {
+                    resultStatus.textContent =
+                        'Players reported different results. No ranked points were changed.';
+                    return;
+                }
+                if (response.status === 'complete' || response.complete === true) {
+                    await updateRankedResult();
+                    return;
+                }
+                resultStatus.textContent =
+                    'Result sent. Waiting for the other player to confirm...';
+                let attempts = 0;
+                const poll = async () => {
+                    if (attempts >= 300) {
+                        resultStatus.textContent =
+                            'The opponent did not confirm the result. No points were changed.';
+                        return;
+                    }
+                    attempts += 1;
+                    try {
+                        if (await updateRankedResult()) {
+                            return;
+                        }
+                    } catch (error) {
+                        resultStatus.textContent =
+                            `Could not check the ranked result: ${error.message}`;
+                    }
+                    window.setTimeout(poll, 2000);
+                };
+                window.setTimeout(poll, 2000);
+            } catch (error) {
+                resultStatus.textContent =
+                    `Could not submit the ranked result: ${error.message}`;
+            }
+        }
+        submitAndWait();
+    }
+
     function finishBattle(outcome) {
         if (battleFinished) {
+            return;
+        }
+        if (rankedMatch) {
+            showRankedResult(outcome);
             return;
         }
         battleFinished = true;
@@ -1203,9 +1612,13 @@ if (!stage.isUnlocked(opponentId, difficulty)) {
 
         const rewardData = opponent.data[difficulty];
         const rewardRate = outcome === 'victory' ? 1 : 0;
-        const baseCoins = rewardData.coins;
-        const baseExperience = rewardData.exp;
-        if (!Number.isSafeInteger(baseCoins) || baseCoins < 0 ||
+        const baseCoins = getBattleReward(stageId, opponentId, difficulty, 'coins');
+        const baseExperience = getBattleReward(stageId, opponentId, difficulty, 'exp');
+        const configuredCoins = rewardData.coins;
+        const configuredExperience = rewardData.exp;
+        if (!Number.isSafeInteger(configuredCoins) || configuredCoins < 0 ||
+            !Number.isSafeInteger(baseCoins) || baseCoins < 0 ||
+            !Number.isSafeInteger(configuredExperience) || configuredExperience < 0 ||
             !Number.isSafeInteger(baseExperience) || baseExperience < 0) {
             throw new Error('The battle reward data is invalid.');
         }
@@ -1695,18 +2108,25 @@ if (!stage.isUnlocked(opponentId, difficulty)) {
 
     async function resolveBattleRound() {
         turnStatus.textContent = 'Battle round!';
-        for (const slot of playerSlots) {
-            await performCardTurn(slot, opponentSlots, true);
-            if (playerHealth <= 0 || opponentHealth <= 0) {
-                break;
-            }
-        }
-        if (playerHealth > 0 && opponentHealth > 0) {
-            for (const slot of opponentSlots) {
-                await performCardTurn(slot, playerSlots, false);
+        const firstSideIsPlayer = !rankedMatch || rankedMatch.seat === 0;
+        const sides = firstSideIsPlayer
+            ? [
+                { slots: playerSlots, defendingSlots: opponentSlots, isPlayer: true },
+                { slots: opponentSlots, defendingSlots: playerSlots, isPlayer: false }
+            ]
+            : [
+                { slots: opponentSlots, defendingSlots: playerSlots, isPlayer: false },
+                { slots: playerSlots, defendingSlots: opponentSlots, isPlayer: true }
+            ];
+        for (const side of sides) {
+            for (const slot of side.slots) {
+                await performCardTurn(slot, side.defendingSlots, side.isPlayer);
                 if (playerHealth <= 0 || opponentHealth <= 0) {
                     break;
                 }
+            }
+            if (playerHealth <= 0 || opponentHealth <= 0) {
+                break;
             }
         }
         return checkBattleEnd();
@@ -1819,6 +2239,10 @@ if (!stage.isUnlocked(opponentId, difficulty)) {
         if (battleFinished) {
             return;
         }
+        if (rankedMatch) {
+            await runRankedRound(null);
+            return;
+        }
         turnLocked = true;
         opponentCardsContainer.classList.add('opponent-turn');
         const availableSlots = getEmptySlot(opponentSlots);
@@ -1858,6 +2282,106 @@ if (!stage.isUnlocked(opponentId, difficulty)) {
         }
     }
 
+    async function applyRankedDeployment(deployment) {
+        if (deployment === null) {
+            return;
+        }
+        if (!deployment || deployment.round !== rankedRound) {
+            throw new Error('The opponent deployment is invalid.');
+        }
+        if (deployment.cardId === null && deployment.slot === null) {
+            return;
+        }
+        if (typeof deployment.cardId !== 'string' ||
+            !Number.isSafeInteger(deployment.slot) ||
+            deployment.slot < 0 || deployment.slot >= opponentSlots.length) {
+            throw new Error('The opponent deployment is invalid.');
+        }
+
+        const deckIndex = opponentDeck.findIndex(card => card.id === deployment.cardId);
+        const opponentCard = deckIndex < 0 ? null : opponentDeck[deckIndex];
+        const slot = opponentSlots[deployment.slot];
+        if (!opponentCard || slot.dataset.occupied) {
+            throw new Error('The opponent played a card that is not available.');
+        }
+        opponentDeck.splice(deckIndex, 1);
+        slot.replaceChildren();
+        const card = await renderCharacter(
+            opponentCard.name,
+            slot,
+            {
+                level: opponentCard.level,
+                experience: opponentCard.experience,
+                enhancement: opponentCard.enhancement,
+                starRanks: opponentCard.starRanks
+            }
+        );
+        slot.dataset.occupied = 'true';
+        slot.setAttribute(
+            'aria-label',
+            `Level ${opponentCard.level} ${opponentCard.name} card played by opponent`
+        );
+        await animateCardPlacement(card);
+    }
+
+    async function runRankedRound(localDeployment) {
+        if (battleFinished) {
+            return;
+        }
+        turnLocked = true;
+        playerHand.hidden = true;
+        playerCardsContainer.classList.remove('player-turn');
+        opponentCardsContainer.classList.add('opponent-turn');
+        const action = {
+            round: rankedRound,
+            cardId: localDeployment?.cardId ?? null,
+            slot: localDeployment?.slot ?? null
+        };
+        await requestRanked(`/api/matches/${encodeURIComponent(rankedMatch.id)}/deploy`, {
+            method: 'POST',
+            body: JSON.stringify(action)
+        });
+        turnStatus.textContent = 'Waiting for your opponent to choose a card...';
+
+        let opponentDeployment;
+        while (!battleFinished) {
+            const state = await requestRanked(
+                `/api/matches/${encodeURIComponent(rankedMatch.id)}?round=${rankedRound}`
+            );
+            if (state.status === 'complete') {
+                const winner = state.result?.winner ??
+                    state.result?.winnerSeat ?? state.winner;
+                finishBattle(
+                    winner === null || winner === 'draw'
+                        ? 'draw'
+                        : winner === rankedMatch.seat ? 'victory' : 'defeat'
+                );
+                return;
+            }
+            if (state.round === rankedRound &&
+                state.opponentDeployment !== null &&
+                state.opponentDeployment !== undefined) {
+                opponentDeployment = state.opponentDeployment;
+                break;
+            }
+            await new Promise(resolve => window.setTimeout(resolve, 750));
+        }
+
+        if (battleFinished) {
+            return;
+        }
+        await applyRankedDeployment(opponentDeployment);
+        opponentCardsContainer.classList.remove('opponent-turn');
+        if (!await resolveBattleRound()) {
+            if (rankedRound >= 100) {
+                finishBattle('draw');
+                return;
+            }
+            rankedRound += 1;
+            await beginPlayerTurn();
+        }
+    }
+
     async function handlePlayerCardPlayed(slot, handCard) {
         if (battleFinished || turnLocked || !handCard || slot.dataset.occupied) {
             return;
@@ -1883,7 +2407,14 @@ if (!stage.isUnlocked(opponentId, difficulty)) {
         playerHand.hidden = true;
         playerCardsContainer.classList.remove('player-turn');
         selectedHandCard = null;
-        await runOpponentTurn(true);
+        if (rankedMatch) {
+            await runRankedRound({
+                cardId: handCard.dataset.cardId,
+                slot: playerSlots.indexOf(slot)
+            });
+        } else {
+            await runOpponentTurn(true);
+        }
     }
 
     function runSafely(operation, errorMessage) {
@@ -1950,7 +2481,7 @@ if (!stage.isUnlocked(opponentId, difficulty)) {
         });
     }
 
-    const firstTurnIsPlayer = Math.random() < 0.5;
+    const firstTurnIsPlayer = rankedMatch || Math.random() < 0.5;
     if (firstTurnIsPlayer) {
         runSafely(beginPlayerTurn, 'Could not load the player battle cards.');
     } else {

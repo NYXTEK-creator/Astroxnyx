@@ -559,6 +559,7 @@ function setupTrainingCardDragAndDrop() {
         );
         const availableCoins = getCoins();
         const specialEffect = target.dataset.specialType;
+        const isConfuseSpecial = specialEffect === 'confuse-target';
         const specialEffectLabel = ['self-heal', 'rand-heal', 'aoe-heal']
             .includes(specialEffect)
             ? 'Special healing'
@@ -592,7 +593,9 @@ function setupTrainingCardDragAndDrop() {
                     : `EXP progress: ${newExperience} / ${getCardExperienceForLevel(newLevel)}`,
                 `Damage: ${damageBefore} → ${damageAfter} (${formatStatChange(damageAfter - damageBefore)})`,
                 `Health: ${healthBefore} → ${healthAfter} (${formatStatChange(healthAfter - healthBefore)})`,
-                `${specialEffectLabel}: ${specialBefore}${specialUnit} → ${specialAfter}${specialUnit}`,
+                isConfuseSpecial
+                    ? 'Special effect: Confuses a target (50% miss or attacks an ally)'
+                    : `${specialEffectLabel}: ${specialBefore}${specialUnit} → ${specialAfter}${specialUnit}`,
                 `Training cost: ${coinCost.toLocaleString()} coins`
             )
         );

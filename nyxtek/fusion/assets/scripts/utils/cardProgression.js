@@ -61,6 +61,87 @@ import { rayletChar } from '../../data/characters/raylet.js';
 import { thornshadeChar } from '../../data/characters/thornshade.js';
 import { briarChar } from '../../data/characters/briar.js';
 import { nightbloomChar } from '../../data/characters/nightbloom.js';
+import { stoniChar } from '../../data/characters/stoni.js';
+import { wineraChar } from '../../data/characters/winera.js';
+import { pyraChar } from '../../data/characters/pyra.js';
+import { ignisChar } from '../../data/characters/ignis.js';
+import { calderaChar } from '../../data/characters/caldera.js';
+import { tidalynChar } from '../../data/characters/tidalyn.js';
+import { marivaChar } from '../../data/characters/mariva.js';
+import { nerissaChar } from '../../data/characters/nerissa.js';
+import { bloomaraChar } from '../../data/characters/bloomara.js';
+import { thistaraChar } from '../../data/characters/thistara.js';
+import { mossaraChar } from '../../data/characters/mossara.js';
+import { voltaraChar } from '../../data/characters/voltara.js';
+import { arclightChar } from '../../data/characters/arclight.js';
+import { sparkwaveChar } from '../../data/characters/sparkwave.js';
+import { umbrielChar } from '../../data/characters/umbriel.js';
+import { vesperaChar } from '../../data/characters/vespera.js';
+import { noctisChar } from '../../data/characters/noctis.js';
+import { luceraChar } from '../../data/characters/lucera.js';
+import { solenneChar } from '../../data/characters/solenne.js';
+import { aureliaChar } from '../../data/characters/aurelia.js';
+import { hemoraChar } from '../../data/characters/hemora.js';
+import { seraphelChar } from '../../data/characters/seraphel.js';
+import { verdaraChar } from '../../data/characters/verdara.js';
+import { malvoraChar } from '../../data/characters/malvora.js';
+import { dewbrightChar } from '../../data/characters/dewbright.js';
+import { petaluneChar } from '../../data/characters/petalune.js';
+import { steamoraChar } from '../../data/characters/steamora.js';
+import { solsticeChar } from '../../data/characters/solstice.js';
+import { nebulonChar } from '../../data/characters/nebulon.js';
+import { pyroclastChar } from '../../data/characters/pyroclast.js';
+import { noeticaChar } from '../../data/characters/noetica.js';
+import { solaraeChar } from '../../data/characters/solarae.js';
+import { nyxenChar } from '../../data/characters/nyxen.js';
+import { sanguelleChar } from '../../data/characters/sanguelle.js';
+import { seraphinaChar } from '../../data/characters/seraphina.js';
+import { infernaChar } from '../../data/characters/inferna.js';
+import { dewberryChar } from '../../data/characters/dewberry.js';
+import { blosselleChar } from '../../data/characters/blosselle.js';
+import { mistaraChar } from '../../data/characters/mistara.js';
+import { ionaraChar } from '../../data/characters/ionara.js';
+import { mindelleChar } from '../../data/characters/mindelle.js';
+import { lucyinChar } from '../../data/characters/lucyin.js';
+import { prismaraChar } from '../../data/characters/prismara.js';
+import { shadeonChar } from '../../data/characters/shadeon.js';
+import { umbrystChar } from '../../data/characters/umbryst.js';
+import { crimsonaChar } from '../../data/characters/crimsona.js';
+import { sanguoraChar } from '../../data/characters/sanguora.js';
+import { valerielChar } from '../../data/characters/valeriel.js';
+import { lumielChar } from '../../data/characters/lumiel.js';
+import { thornelleChar } from '../../data/characters/thornelle.js';
+import { vireliaChar } from '../../data/characters/virelia.js';
+import { infernalChar } from '../../data/characters/infernal.js';
+import { dreadmawChar } from '../../data/characters/dreadmaw.js';
+import { mistdewChar } from '../../data/characters/mistdew.js';
+import { rippledewChar } from '../../data/characters/rippledew.js';
+import { rosaliaChar } from '../../data/characters/rosalia.js';
+import { bloomelleChar } from '../../data/characters/bloomelle.js';
+import { vaporynChar } from '../../data/characters/vaporyn.js';
+import { fumaroleChar } from '../../data/characters/fumarole.js';
+import { heliaraChar } from '../../data/characters/heliara.js';
+import { sunspireChar } from '../../data/characters/sunspire.js';
+import { plasmoraChar } from '../../data/characters/plasmora.js';
+import { ionflareChar } from '../../data/characters/ionflare.js';
+import { magmaheartChar } from '../../data/characters/magmaheart.js';
+import { lavarynChar } from '../../data/characters/lavaryn.js';
+import { psionChar } from '../../data/characters/psion.js';
+import { mentalisChar } from '../../data/characters/mentalis.js';
+import { daybreakChar } from '../../data/characters/daybreak.js';
+import { halcyonChar } from '../../data/characters/halcyon.js';
+import { nightweaveChar } from '../../data/characters/nightweave.js';
+import { eclipsaChar } from '../../data/characters/eclipsa.js';
+import { vintaraChar } from '../../data/characters/vintara.js';
+import { caskenChar } from '../../data/characters/casken.js';
+import { geodaraChar } from '../../data/characters/geodara.js';
+import { quarrikChar } from '../../data/characters/quarrik.js';
+import { omnielChar } from '../../data/characters/omniel.js';
+import { solarchChar } from '../../data/characters/solarch.js';
+import { elevonChar } from '../../data/characters/elevon.js';
+import { nimboraChar } from '../../data/characters/nimbora.js';
+import { cumulonChar } from '../../data/characters/cumulon.js';
+import { tempestairChar } from '../../data/characters/tempestair.js';
 const characterRatings = new Map([
     aquaChar, astriChar, eliChar, fitaChar, floriChar, flambaeChar, floraChar,
     keraChar, lumiChar, emberChar, mariChar, necroChar, noraChar, deweyChar,
@@ -71,7 +152,24 @@ const characterRatings = new Map([
     liquiChar, riveraChar, marineChar, zappitChar, umbrinChar, glintChar,
     voltinChar, shadewispChar, rayletChar, flamboChar, fysiChar, vaporaChar,
     siriChar, rappitChar, umbraChar, aurenChar, cindraChar, pyrelChar,
-    thornshadeChar, briarChar, nightbloomChar
+    thornshadeChar, briarChar, nightbloomChar, stoniChar, wineraChar,
+    pyraChar, ignisChar, calderaChar, tidalynChar, marivaChar, nerissaChar,
+    bloomaraChar, thistaraChar, mossaraChar, voltaraChar, arclightChar,
+    sparkwaveChar, umbrielChar, vesperaChar, noctisChar, luceraChar,
+    solenneChar, aureliaChar, hemoraChar, seraphelChar, verdaraChar,
+    malvoraChar, dewbrightChar, petaluneChar, steamoraChar, solsticeChar,
+    nebulonChar, pyroclastChar, noeticaChar, solaraeChar, nyxenChar,
+    sanguelleChar, seraphinaChar, infernaChar, dewberryChar, blosselleChar,
+    mistaraChar, ionaraChar, mindelleChar, lucyinChar, prismaraChar,
+    shadeonChar, umbrystChar, crimsonaChar, sanguoraChar, valerielChar,
+    lumielChar, thornelleChar, vireliaChar, infernalChar, dreadmawChar,
+    mistdewChar, rippledewChar, rosaliaChar, bloomelleChar, vaporynChar,
+    fumaroleChar, heliaraChar, sunspireChar, plasmoraChar, ionflareChar,
+    magmaheartChar, lavarynChar, psionChar, mentalisChar, daybreakChar,
+    halcyonChar, nightweaveChar, eclipsaChar,
+    vintaraChar, caskenChar, geodaraChar, quarrikChar,
+    omnielChar, solarchChar, elevonChar,
+    nimboraChar, cumulonChar, tempestairChar
 ].map(character => [character.charName, character.rating]));
 
 const characters = [
@@ -84,7 +182,24 @@ const characters = [
     liquiChar, riveraChar, marineChar, zappitChar, umbrinChar, glintChar,
     voltinChar, shadewispChar, rayletChar, flamboChar, fysiChar, vaporaChar,
     siriChar, rappitChar, umbraChar, aurenChar, cindraChar, pyrelChar,
-    thornshadeChar, briarChar, nightbloomChar
+    thornshadeChar, briarChar, nightbloomChar, stoniChar, wineraChar,
+    pyraChar, ignisChar, calderaChar, tidalynChar, marivaChar, nerissaChar,
+    bloomaraChar, thistaraChar, mossaraChar, voltaraChar, arclightChar,
+    sparkwaveChar, umbrielChar, vesperaChar, noctisChar, luceraChar,
+    solenneChar, aureliaChar, hemoraChar, seraphelChar, verdaraChar,
+    malvoraChar, dewbrightChar, petaluneChar, steamoraChar, solsticeChar,
+    nebulonChar, pyroclastChar, noeticaChar, solaraeChar, nyxenChar,
+    sanguelleChar, seraphinaChar, infernaChar, dewberryChar, blosselleChar,
+    mistaraChar, ionaraChar, mindelleChar, lucyinChar, prismaraChar,
+    shadeonChar, umbrystChar, crimsonaChar, sanguoraChar, valerielChar,
+    lumielChar, thornelleChar, vireliaChar, infernalChar, dreadmawChar,
+    mistdewChar, rippledewChar, rosaliaChar, bloomelleChar, vaporynChar,
+    fumaroleChar, heliaraChar, sunspireChar, plasmoraChar, ionflareChar,
+    magmaheartChar, lavarynChar, psionChar, mentalisChar, daybreakChar,
+    halcyonChar, nightweaveChar, eclipsaChar,
+    vintaraChar, caskenChar, geodaraChar, quarrikChar,
+    omnielChar, solarchChar, elevonChar,
+    nimboraChar, cumulonChar, tempestairChar
 ];
 export const characterNames = characters.map(
     character => character.charName.toLowerCase()

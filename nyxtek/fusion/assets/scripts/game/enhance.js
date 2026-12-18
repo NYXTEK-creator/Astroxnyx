@@ -203,9 +203,13 @@ function updateEnhancementPreview() {
             `You need ${stoneCost} ${element} stones; you have ${availableStones}.`;
     }
 
-    const specialEffectLabel = healingSpecialTypes.has(card.dataset.specialType ?? '')
+    const specialType = card.dataset.specialType ?? '';
+    const isConfuseSpecial = specialType === 'confuse-target';
+    const specialEffectLabel = isConfuseSpecial
+        ? 'Confusion effect'
+        : healingSpecialTypes.has(specialType)
         ? 'Special healing'
-        : damageReductionSpecialTypes.has(card.dataset.specialType ?? '')
+        : damageReductionSpecialTypes.has(specialType)
             ? 'Damage reduction'
             : 'Special damage';
     const currentSpecial = Math.round(
@@ -217,8 +221,9 @@ function updateEnhancementPreview() {
     const specialUnit = damageReductionSpecialTypes.has(card.dataset.specialType ?? '')
         ? '%'
         : '';
-    preview.append(createSummaryLine(
-        `${specialEffectLabel}: ${Math.abs(currentSpecial)}${specialUnit} → ${Math.abs(nextSpecial)}${specialUnit}`
+    preview.append(createSummaryLine(isConfuseSpecial
+        ? 'Confuses one target: 50% chance to miss or attack an ally'
+        : `${specialEffectLabel}: ${Math.abs(currentSpecial)}${specialUnit} → ${Math.abs(nextSpecial)}${specialUnit}`
     ));
 
     return {

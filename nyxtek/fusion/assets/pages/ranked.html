@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" class="ranked-page">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Ranked | Fusion Cards</title>
+    <link rel="icon" type="image/x-icon" href="../images/icons/gameicon.ico">
+    <script type="module" src="../animations/background.js"></script>
+    <script type="module" src="../scripts/game/navigate.js"></script>
+    <script type="module" src="../scripts/game/ranked.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Isometra&family=Orbitron&family=Cinzel&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../styles/main.css">
+    <link rel="stylesheet" href="../styles/utils.css">
+    <link rel="stylesheet" href="../styles/responsive.css">
+    <link rel="stylesheet" href="../styles/ranked.css">
+</head>
+
+<body class="ranked-page">
+    <main class="ranked-content">
+        <header class="ranked-heading">
+            <button id="ranked-back" class="button ranked-back" type="button" data-navigate="main.html">Main Menu</button>
+            <h1 class="title">Online Ranked</h1>
+            <p>Battle real players with your saved deck. Matchmaking considers your level and rank.</p>
+        </header>
+
+        <section class="ranked-panel ranked-connection" aria-labelledby="ranked-connection-title">
+            <h2 id="ranked-connection-title">Ranked service</h2>
+            <p id="ranked-connection-status" class="ranked-status" role="status" aria-live="polite">
+                Connecting to the ranked service...
+            </p>
+        </section>
+
+        <div class="ranked-columns">
+            <section class="ranked-panel" aria-labelledby="ranked-profile-title">
+                <h2 id="ranked-profile-title">Your rank</h2>
+                <p id="ranked-player-name" class="ranked-player-name"></p>
+                <p id="ranked-rank" class="ranked-rank">Connect to view your rank.</p>
+                <p id="ranked-record" class="ranked-record"></p>
+                <p id="ranked-season" class="ranked-season"></p>
+                <div class="ranked-actions">
+                    <button id="ranked-queue" class="button" type="button" disabled>Find Match</button>
+                    <button id="ranked-cancel" class="button" type="button" hidden>Cancel Search</button>
+                </div>
+                <p id="ranked-queue-status" class="ranked-status" role="status" aria-live="polite"></p>
+                <div id="ranked-rewards" class="ranked-rewards" hidden>
+                    <h3>Weekly rewards</h3>
+                    <ul id="ranked-reward-list"></ul>
+                    <button id="ranked-claim" class="button" type="button">Claim Rewards</button>
+                    <p id="ranked-reward-status" class="ranked-status" role="status" aria-live="polite"></p>
+                </div>
+            </section>
+
+            <section class="ranked-panel" aria-labelledby="ranked-leaderboard-title">
+                <h2 id="ranked-leaderboard-title">Weekly leaderboard</h2>
+                <p class="ranked-hint">The leaderboard resets every Monday at 00:00 UTC. The top 25 earn rewards, with larger rewards for higher places.</p>
+                <div class="ranked-table-wrap">
+                    <table class="ranked-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Place</th>
+                                <th scope="col">Player</th>
+                                <th scope="col">Rank points</th>
+                                <th scope="col">Season wins</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ranked-leaderboard">
+                            <tr><td colspan="4">Connect to load the leaderboard.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p id="ranked-leaderboard-status" class="ranked-status" role="status" aria-live="polite"></p>
+            </section>
+        </div>
+    </main>
+</body>
+
+</html>

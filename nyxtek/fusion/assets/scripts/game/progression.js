@@ -1,14 +1,26 @@
 import { order as floralOrder } from '../../data/floral/order.js';
 import { order as coralOrder } from '../../data/coral/order.js';
 import { order as fireOrder } from '../../data/fire/order.js';
+import { order as grimOrder } from '../../data/grim/order.js';
+import { order as skyOrder } from '../../data/sky/order.js';
 
 const FLORAL_DEFEATED_KEY = 'fusion-floral-defeated-opponents';
 const CORAL_DEFEATED_KEY = 'fusion-coral-defeated-opponents';
 const FIRE_DEFEATED_KEY = 'fusion-fire-defeated-opponents';
+const GRIM_DEFEATED_KEY = 'fusion-grim-defeated-opponents';
+const SKY_DEFEATED_KEY = 'fusion-sky-defeated-opponents';
+const legacyGrimOpponentIds = Object.freeze({
+    raven: 'avery',
+    sable: 'beckett',
+    morrow: 'callum',
+    vesper: 'delaney',
+    nyx: 'ellis',
+    quinn: 'finley'
+});
 export const completionDifficulties = Object.freeze(['easy', 'normal', 'hard']);
 const difficulties = [...completionDifficulties, 'erect', 'nightmare'];
 
-function getCompletedBattles(order, storageKey, stageName) {
+function getCompletedBattles(order, storageKey, stageName, legacyOpponentIds = {}) {
     const savedProgress = window.localStorage.getItem(storageKey);
     if (savedProgress === null) {
         return new Set();
@@ -22,15 +34,16 @@ function getCompletedBattles(order, storageKey, stageName) {
             }
             const [opponentId, difficulty, extra] = battle.split(':');
             return extra === undefined &&
-                order.includes(opponentId) &&
+                order.includes(legacyOpponentIds[opponentId] ?? opponentId) &&
                 (difficulty === undefined || difficulties.includes(difficulty));
         })) {
         throw new Error(`Saved ${stageName} progress is invalid.`);
     }
 
-    const completedBattles = new Set(savedBattles.map(battle =>
-        battle.includes(':') ? battle : `${battle}:easy`
-    ));
+    const completedBattles = new Set(savedBattles.map(battle => {
+        const [opponentId, difficulty] = battle.split(':');
+        return `${legacyOpponentIds[opponentId] ?? opponentId}:${difficulty ?? 'easy'}`;
+    }));
     if (completedBattles.size !== savedBattles.length) {
         throw new Error(`Saved ${stageName} progress contains duplicate battles.`);
     }
@@ -38,13 +51,20 @@ function getCompletedBattles(order, storageKey, stageName) {
     return completedBattles;
 }
 
-function getDefeatedCount(order, storageKey, stageName) {
-    return [...getCompletedBattles(order, storageKey, stageName)]
+function getDefeatedCount(order, storageKey, stageName, legacyOpponentIds) {
+    return [...getCompletedBattles(order, storageKey, stageName, legacyOpponentIds)]
         .filter(battle => completionDifficulties.includes(battle.split(':')[1]))
         .length;
 }
 
-function isOpponentUnlocked(order, storageKey, stageName, opponentId, difficulty) {
+function isOpponentUnlocked(
+    order,
+    storageKey,
+    stageName,
+    opponentId,
+    difficulty,
+    legacyOpponentIds
+) {
     const opponentIndex = order.indexOf(opponentId);
     if (opponentIndex === -1) {
         throw new TypeError(`Unknown ${stageName} opponent: "${opponentId}".`);
@@ -57,11 +77,18 @@ function isOpponentUnlocked(order, storageKey, stageName, opponentId, difficulty
     }
 
     const previousOpponentId = order[opponentIndex - 1];
-    return getCompletedBattles(order, storageKey, stageName)
+    return getCompletedBattles(order, storageKey, stageName, legacyOpponentIds)
         .has(`${previousOpponentId}:${difficulty}`);
 }
 
-function recordVictory(order, storageKey, stageName, opponentId, difficulty) {
+function recordVictory(
+    order,
+    storageKey,
+    stageName,
+    opponentId,
+    difficulty,
+    legacyOpponentIds
+) {
     if (!order.includes(opponentId)) {
         throw new TypeError(`Unknown ${stageName} opponent: "${opponentId}".`);
     }
@@ -69,8 +96,20 @@ function recordVictory(order, storageKey, stageName, opponentId, difficulty) {
         throw new TypeError(`Unknown ${stageName} difficulty: "${difficulty}".`);
     }
 
-    const completedBattles = getCompletedBattles(order, storageKey, stageName);
-    if (!isOpponentUnlocked(order, storageKey, stageName, opponentId, difficulty)) {
+    const completedBattles = getCompletedBattles(
+        order,
+        storageKey,
+        stageName,
+        legacyOpponentIds
+    );
+    if (!isOpponentUnlocked(
+        order,
+        storageKey,
+        stageName,
+        opponentId,
+        difficulty,
+        legacyOpponentIds
+    )) {
         throw new Error(`This ${stageName} opponent is still locked.`);
     }
 
@@ -201,6 +240,108 @@ export function recordFireVictory(opponentId, difficulty) {
         fireOrder,
         FIRE_DEFEATED_KEY,
         'Fire Mountains',
+        opponentId,
+        difficulty
+    );
+}
+
+export function getGrimDefeatedCount() {
+    return getDefeatedCount(
+        grimOrder,
+        GRIM_DEFEATED_KEY,
+        'Grim village',
+        legacyGrimOpponentIds
+    );
+}
+
+export function resetGrimProgress() {
+    window.localStorage.removeItem(GRIM_DEFEATED_KEY);
+}
+
+export function isGrimStageUnlocked() {
+    const completedBattles = getCompletedBattles(
+        fireOrder,
+        FIRE_DEFEATED_KEY,
+        'Fire Mountains'
+    );
+    return difficulties.some(difficulty =>
+        fireOrder.every(opponentId =>
+            completedBattles.has(`${opponentId}:${difficulty}`)
+        )
+    );
+}
+
+export function isGrimOpponentUnlocked(opponentId, difficulty) {
+    const opponentUnlocked = isOpponentUnlocked(
+        grimOrder,
+        GRIM_DEFEATED_KEY,
+        'Grim village',
+        opponentId,
+        difficulty,
+        legacyGrimOpponentIds
+    );
+    return isGrimStageUnlocked() && opponentUnlocked;
+}
+
+export function recordGrimVictory(opponentId, difficulty) {
+    if (!isGrimOpponentUnlocked(opponentId, difficulty)) {
+        throw new Error(
+            'Grim village is locked until you defeat every Fire Mountains opponent on one difficulty.'
+        );
+    }
+    return recordVictory(
+        grimOrder,
+        GRIM_DEFEATED_KEY,
+        'Grim village',
+        opponentId,
+        difficulty,
+        legacyGrimOpponentIds
+    );
+}
+
+export function getSkyDefeatedCount() {
+    return getDefeatedCount(skyOrder, SKY_DEFEATED_KEY, 'Sky Island');
+}
+
+export function resetSkyProgress() {
+    window.localStorage.removeItem(SKY_DEFEATED_KEY);
+}
+
+export function isSkyStageUnlocked() {
+    const completedBattles = getCompletedBattles(
+        grimOrder,
+        GRIM_DEFEATED_KEY,
+        'Grim Village',
+        legacyGrimOpponentIds
+    );
+    return difficulties.some(difficulty =>
+        grimOrder.every(opponentId =>
+            completedBattles.has(`${opponentId}:${difficulty}`)
+        )
+    );
+}
+
+export function isSkyOpponentUnlocked(opponentId, difficulty) {
+    const opponentUnlocked = isOpponentUnlocked(
+        skyOrder,
+        SKY_DEFEATED_KEY,
+        'Sky Island',
+        opponentId,
+        difficulty
+    );
+    return isSkyStageUnlocked() && opponentUnlocked;
+}
+
+export function recordSkyVictory(opponentId, difficulty) {
+    if (!isSkyOpponentUnlocked(opponentId, difficulty)) {
+        throw new Error(
+            'Sky Island is locked until you defeat every Grim Village opponent on one difficulty.'
+        );
+    }
+    return recordVictory(
+        skyOrder,
+        SKY_DEFEATED_KEY,
+        'Sky Island',
         opponentId,
         difficulty
     );

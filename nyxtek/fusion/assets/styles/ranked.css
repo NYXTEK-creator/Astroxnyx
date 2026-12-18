@@ -1,0 +1,177 @@
+.ranked-content {
+    width: min(100% - 2rem, 76rem);
+    margin: 0 auto;
+    padding: 1.5rem 0 3rem;
+}
+
+.ranked-heading {
+    position: relative;
+    margin-bottom: 1.5rem;
+}
+
+.ranked-heading .title {
+    margin: 0.75rem 0;
+}
+
+.ranked-heading p,
+.ranked-hint {
+    color: var(--text-soft);
+}
+
+.ranked-back {
+    position: absolute;
+    top: 0;
+    left: 0;
+    min-height: 2.75rem;
+    padding: 0.55rem 0.9rem;
+    border: 1px solid var(--border-bright);
+    border-radius: 0.65rem;
+    background: linear-gradient(135deg, #276b91, #173350);
+    color: var(--text-primary);
+}
+
+.ranked-panel {
+    min-width: 0;
+    padding: clamp(1rem, 3vw, 1.5rem);
+    border: 1px solid rgb(240 248 255 / 45%);
+    border-radius: 1rem;
+    background: var(--panel-bg);
+    box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 35%);
+    text-align: left;
+}
+
+.ranked-panel h2 {
+    margin: 0 0 0.75rem;
+    font-family: 'Cinzel', Georgia, serif;
+    font-size: clamp(1.25rem, 3vw, 1.7rem);
+}
+
+.ranked-connection {
+    margin-bottom: 1rem;
+}
+
+.ranked-actions button,
+.ranked-rewards button {
+    min-height: 2.9rem;
+    padding: 0.6rem 1rem;
+    border: 1px solid var(--border-bright);
+    border-radius: 0.6rem;
+    background: linear-gradient(135deg, #4a2d8e, #1d5e88);
+    color: var(--text-primary);
+    font-weight: 700;
+}
+
+.ranked-actions button:disabled,
+.ranked-rewards button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.ranked-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: 1rem;
+}
+
+.ranked-player-name {
+    margin: 0;
+    color: var(--text-soft);
+    font-size: 0.95rem;
+}
+
+.ranked-rank {
+    margin: 0.6rem 0;
+    color: #ffe58c;
+    font-size: clamp(1.15rem, 2.5vw, 1.6rem);
+    font-weight: 800;
+}
+
+.ranked-record,
+.ranked-season {
+    margin: 0.4rem 0;
+    color: var(--text-soft);
+}
+
+.ranked-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1rem;
+}
+
+#ranked-queue {
+    background: linear-gradient(135deg, #278c50, #12512d);
+}
+
+#ranked-cancel {
+    background: linear-gradient(135deg, #ab3b45, #641a29);
+}
+
+.ranked-status {
+    min-height: 1.4em;
+    margin: 0.65rem 0 0;
+    color: var(--text-soft);
+    font-size: 0.85rem;
+    overflow-wrap: anywhere;
+}
+
+.ranked-rewards {
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgb(240 248 255 / 28%);
+}
+
+.ranked-rewards h3 {
+    margin: 0;
+    font-size: 1.05rem;
+}
+
+.ranked-rewards ul {
+    padding-left: 1.25rem;
+    color: var(--text-soft);
+}
+
+.ranked-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.ranked-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+.ranked-table th,
+.ranked-table td {
+    padding: 0.65rem 0.5rem;
+    border-bottom: 1px solid rgb(240 248 255 / 18%);
+    text-align: left;
+    white-space: nowrap;
+}
+
+.ranked-table th {
+    color: #ffe58c;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+}
+
+.ranked-table tr[data-player="you"] {
+    background: rgb(62 194 235 / 14%);
+}
+
+@media (max-width: 760px) {
+    .ranked-content {
+        width: min(100% - 1rem, 40rem);
+        padding-top: 4.5rem;
+    }
+
+    .ranked-columns {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ranked-heading .title {
+        font-size: clamp(2rem, 9vw, 3rem);
+    }
+}
+
