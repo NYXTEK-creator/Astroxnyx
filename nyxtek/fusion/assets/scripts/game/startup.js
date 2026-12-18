@@ -107,9 +107,5 @@ try {
 }
 
 await new Promise(resolve => window.setTimeout(resolve, 700));
-if (window.location.pathname === '/' ||
-    (window.location.pathname.endsWith('/index.html') &&
-        !window.location.pathname.endsWith('/pages/index.html'))) {
-    destination = `assets/pages/${destination}`;
-}
-window.location.replace(destination);
+const gameRoot = new URL('../../../', import.meta.url);
+window.location.replace(new URL(`assets/pages/${destination}`, gameRoot));
