@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -6,48 +5,38 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Fusion Cards</title>
-    <link rel="icon" type="image/png" href="assets/images/icons/gameicon.png">
-    <script type="module" src="assets/scripts/utils/cardDetailsBootstrap.js"></script>
-    <script type="module" src="assets/animations/background.js"></script>
-    <script type="module" src="assets/scripts/game/navigate.js"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&Alex+Brush&family=Isometra&family=Orbitron&family=Cinzel&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/x-icon" href="assets/images/icons/gameicon.ico">
     <link rel="stylesheet" href="assets/styles/main.css">
-        <link rel="stylesheet" href="assets/styles/card.css">
-    <link rel="stylesheet" href="assets/styles/utils.css">
-        <link rel="stylesheet" href="assets/styles/responsive.css">
+    <link rel="stylesheet" href="assets/styles/responsive.css">
+    <link rel="stylesheet" href="assets/styles/loading.css">
+    <script type="module" src="assets/scripts/game/startup.js"></script>
 </head>
-    
-<body class="setup-page">
-    <h1 class="title">
-        Pick your type!
-    </h1>
-    <button id="fireOption" class="button" type="button" data-starter="fire" aria-pressed="false">
-        <p>🔥</p>
-    </button>
-    <button id="waterOption" class="button" type="button" data-starter="water" aria-pressed="false">
-        <p>💧</p>
-    </button>
-    <button id="natureOption" class="button" type="button" data-starter="nature" aria-pressed="false">
-        <p>🌳</p>
-    </button>
-    <button id="electricOption" class="button" type="button" data-starter="electric" aria-pressed="false">
-        <p>⚡</p>
-    </button>
-    <button id="darkOption" class="button" type="button" data-starter="dark" aria-pressed="false">
-        <p>♣</p>
-    </button>
-    <button id="lightOption" class="button" type="button" data-starter="light" aria-pressed="false">
-        <p>⭐</p>
-    </button>
-    <br>
-    <h2 class="subtitle">Enter your name!</h2>
-    <br>
-    <input type="text" id="name" maxlength="24" autocomplete="nickname" placeholder="Make this name tuff">
-    <br>
-    <p id="setup-error" role="alert" aria-live="polite"></p>
-    <button id="finish" class="button" type="button"><p>Finish!</p></button>
+
+<body class="loading-page">
+    <main class="loading-screen" aria-labelledby="loading-title">
+        <h1 id="loading-title" class="title">Fusion Cards</h1>
+        <div class="element-orbit" role="img" aria-label="Elemental stones circling in order: fire, water, electric, dark, light, nature">
+            <span class="element-stone" style="--stone-angle: 0deg; --counter-angle: 0deg">
+                <img src="assets/images/icons/firegem.png" alt="">
+            </span>
+            <span class="element-stone" style="--stone-angle: 60deg; --counter-angle: -60deg">
+                <img src="assets/images/icons/watergem.png" alt="">
+            </span>
+            <span class="element-stone" style="--stone-angle: 120deg; --counter-angle: -120deg">
+                <img src="assets/images/icons/lightinggem.png" alt="">
+            </span>
+            <span class="element-stone" style="--stone-angle: 180deg; --counter-angle: -180deg">
+                <img src="assets/images/icons/darkgem.png" alt="">
+            </span>
+            <span class="element-stone" style="--stone-angle: 240deg; --counter-angle: -240deg">
+                <img src="assets/images/icons/lightgem.png" alt="">
+            </span>
+            <span class="element-stone" style="--stone-angle: 300deg; --counter-angle: -300deg">
+                <img src="assets/images/icons/naturegem.png" alt="">
+            </span>
+        </div>
+        <p class="loading-text" role="status" aria-live="polite">Loading game data...</p>
+    </main>
 </body>
 
 </html>
