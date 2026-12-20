@@ -502,102 +502,6 @@ if (!stage.isUnlocked(opponentId, difficulty)) {
         if (choices.length === 0) {
             return Promise.resolve(null);
         }
-
-        async function requestRanked(path, options = {}) {
-            const token = window.localStorage.getItem('fusion-ranked-token');
-            if (!token) {
-                throw new Error('Ranked player authentication is missing.');
-            }
-            const controller = new AbortController();
-            const timeout = window.setTimeout(() => controller.abort(), 15000);
-            try {
-                const response = await fetch(
-                    `${RANKED_API_BASE_URL}${path}`,
-                    {
-                        ...options,
-                        signal: controller.signal,
-                        headers: {
-                            Authorization: `Bearer ${token}`,
-                            ...(options.body ? { 'Content-Type': 'application/json' } : {}),
-                            ...options.headers
-                        }
-                    }
-
-                    async function chooseRankedTarget(slots, actorSeat, attackerLaneIndex) {
-                        const choices = getLivingUnits(slots);
-                        if (choices.length <= 1) {
-                            return choices[0] ?? null;
-                        }
-                        const actionId = `${rankedRound}:${actorSeat}:${attackerLaneIndex}`;
-                        if (actorSeat === rankedMatch.seat) {
-                            const target = await chooseTarget(slots);
-                            if (!target) {
-                                return null;
-                            }
-                            await requestRanked(
-                                `/api/matches/${encodeURIComponent(rankedMatch.id)}/target`,
-                                {
-                                    method: 'POST',
-                                    body: JSON.stringify({
-                                        round: rankedRound,
-                                        actionId,
-                                        slot: slots.indexOf(target.slot)
-                                    })
-                                }
-                            );
-                            return target;
-                        }
-
-                        turnStatus.textContent = 'Waiting for your opponent to choose a target...';
-                        while (!battleFinished) {
-                            const state = await requestRanked(
-                                `/api/matches/${encodeURIComponent(rankedMatch.id)}?round=${rankedRound}`
-                            );
-                            if (state.status === 'complete') {
-                                const winner = state.result?.winner ??
-                                    state.result?.winnerSeat ?? state.winner;
-                                finishBattle(
-                                    winner === null || winner === 'draw'
-                                        ? 'draw'
-                                        : winner === rankedMatch.seat ? 'victory' : 'defeat'
-                                );
-                                return null;
-                            }
-                            const targetChoice = Array.isArray(state.targetChoices)
-                                ? state.targetChoices.find(choice =>
-                                    choice.actionId === actionId &&
-                                    choice.round === rankedRound &&
-                                    choice.actorSeat === actorSeat
-                                )
-                                : null;
-                            if (targetChoice) {
-                                if (!Number.isSafeInteger(targetChoice.slot) ||
-                                    targetChoice.slot < 0 || targetChoice.slot >= slots.length) {
-                                    throw new Error('The opponent target choice is invalid.');
-                                }
-                                return choices.find(choice =>
-                                    slots.indexOf(choice.slot) === targetChoice.slot
-                                ) ?? null;
-                            }
-                            await new Promise(resolve => window.setTimeout(resolve, 750));
-                        }
-                        return null;
-                    }
-                );
-                const result = await response.json().catch(() => null);
-                if (!response.ok) {
-                    throw new Error(
-                        result?.error ?? `Ranked server returned HTTP ${response.status}.`
-                    );
-                }
-                if (!result || typeof result !== 'object') {
-                    throw new Error('The ranked server returned an invalid response.');
-                }
-                return result;
-            } finally {
-                window.clearTimeout(timeout);
-            }
-        }
         if (choices.length === 1) {
             return Promise.resolve(choices[0]);
         }
@@ -656,6 +560,102 @@ if (!stage.isUnlocked(opponentId, difficulty)) {
             }
             choices[0].slot.focus();
         });
+    }
+
+    async function requestRanked(path, options = {}) {
+        const token = window.localStorage.getItem('fusion-ranked-token');
+        if (!token) {
+            throw new Error('Ranked player authentication is missing.');
+        }
+        const controller = new AbortController();
+        const timeout = window.setTimeout(() => controller.abort(), 15000);
+        try {
+            const response = await fetch(
+                `${RANKED_API_BASE_URL}${path}`,
+                {
+                    ...options,
+                    signal: controller.signal,
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                        ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+                        ...options.headers
+                    }
+                }
+            );
+            const result = await response.json().catch(() => null);
+            if (!response.ok) {
+                throw new Error(
+                    result?.error ?? `Ranked server returned HTTP ${response.status}.`
+                );
+            }
+            if (!result || typeof result !== 'object') {
+                throw new Error('The ranked server returned an invalid response.');
+            }
+            return result;
+        } finally {
+            window.clearTimeout(timeout);
+        }
+    }
+
+    async function chooseRankedTarget(slots, actorSeat, attackerLaneIndex) {
+        const choices = getLivingUnits(slots);
+        if (choices.length <= 1) {
+            return choices[0] ?? null;
+        }
+        const actionId = `${rankedRound}:${actorSeat}:${attackerLaneIndex}`;
+        if (actorSeat === rankedMatch.seat) {
+            const target = await chooseTarget(slots);
+            if (!target) {
+                return null;
+            }
+            await requestRanked(
+                `/api/matches/${encodeURIComponent(rankedMatch.id)}/target`,
+                {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        round: rankedRound,
+                        actionId,
+                        slot: slots.indexOf(target.slot)
+                    })
+                }
+            );
+            return target;
+        }
+
+        turnStatus.textContent = 'Waiting for your opponent to choose a target...';
+        while (!battleFinished) {
+            const state = await requestRanked(
+                `/api/matches/${encodeURIComponent(rankedMatch.id)}?round=${rankedRound}`
+            );
+            if (state.status === 'complete') {
+                const winner = state.result?.winner ??
+                    state.result?.winnerSeat ?? state.winner;
+                finishBattle(
+                    winner === null || winner === 'draw'
+                        ? 'draw'
+                        : winner === rankedMatch.seat ? 'victory' : 'defeat'
+                );
+                return null;
+            }
+            const targetChoice = Array.isArray(state.targetChoices)
+                ? state.targetChoices.find(choice =>
+                    choice.actionId === actionId &&
+                    choice.round === rankedRound &&
+                    choice.actorSeat === actorSeat
+                )
+                : null;
+            if (targetChoice) {
+                if (!Number.isSafeInteger(targetChoice.slot) ||
+                    targetChoice.slot < 0 || targetChoice.slot >= slots.length) {
+                    throw new Error('The opponent target choice is invalid.');
+                }
+                return choices.find(choice =>
+                    slots.indexOf(choice.slot) === targetChoice.slot
+                ) ?? null;
+            }
+            await new Promise(resolve => window.setTimeout(resolve, 750));
+        }
+        return null;
     }
 
     function selectHandCard(handCard) {
