@@ -4,63 +4,6 @@ if (!(loadingText instanceof HTMLElement)) {
     throw new Error('Could not find the loading status display.');
 }
 
-const gameDataModules = [
-    import('../../data/characters/index.js'),
-    import('../../data/types/index.js'),
-    import('../../data/game/level.js'),
-    import('../../data/floral/order.js'),
-    import('../../data/floral/opponents/issac.js'),
-    import('../../data/floral/opponents/lucas.js'),
-    import('../../data/floral/opponents/lucy.js'),
-    import('../../data/coral/order.js'),
-    import('../../data/coral/opponents/liam.js'),
-    import('../../data/coral/opponents/lorah.js'),
-    import('../../data/coral/opponents/marie.js'),
-    import('../../data/coral/opponents/zach.js'),
-    import('../../data/fire/order.js'),
-    import('../../data/fire/opponents/ethan.js'),
-    import('../../data/fire/opponents/isaiah.js'),
-    import('../../data/fire/opponents/joseph.js'),
-    import('../../data/fire/opponents/kris.js'),
-    import('../../data/fire/opponents/matthew.js'),
-    import('../../data/grim/order.js'),
-    import('../../data/grim/opponents/avery.js'),
-    import('../../data/grim/opponents/beckett.js'),
-    import('../../data/grim/opponents/callum.js'),
-    import('../../data/grim/opponents/delaney.js'),
-    import('../../data/grim/opponents/ellis.js'),
-    import('../../data/grim/opponents/finley.js'),
-    import('../../data/sky/order.js'),
-    import('../../data/sky/opponents/aether.js'),
-    import('../../data/sky/opponents/aurora.js'),
-    import('../../data/sky/opponents/cirrus.js'),
-    import('../../data/sky/opponents/solara.js'),
-    import('../../data/sky/opponents/stratus.js'),
-    import('../../data/sky/opponents/tempest.js'),
-    import('../../data/sky/opponents/zephyr.js')
-];
-
-try {
-    const [
-        characterCatalog,
-        typeCatalog,
-        ,
-        floralOrder,
-        ...opponentModules
-    ] = await Promise.all(gameDataModules);
-
-    if (characterCatalog.charactersByName.size === 0 ||
-        typeCatalog.typesByName.size === 0 ||
-        floralOrder.order.length === 0 ||
-        opponentModules.some(module => Object.keys(module).length === 0)) {
-        throw new Error('The game data catalog is incomplete.');
-    }
-} catch (error) {
-    console.error('Could not load all game data.', error);
-    loadingText.textContent = 'Could not load game data. Check the connection and reload.';
-    throw error;
-}
-
 let destination = 'setup.html';
 
 try {
