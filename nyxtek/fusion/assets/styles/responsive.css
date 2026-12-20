@@ -30,9 +30,7 @@
  }
 
  img {
-     max-width: min(100%, 12rem);
-     height: auto;
-     object-fit: contain;
+     max-width: 100%;
  }
 
  .title {

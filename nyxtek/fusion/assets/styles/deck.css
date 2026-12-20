@@ -747,7 +747,6 @@ body{
 #enhance-deck [data-character-name],
 #enhance-storage [data-character-name]{
     cursor: grab;
-    transform: scale(0.8);
 }
 .training-collection-container{
     box-sizing: border-box;
@@ -830,10 +829,6 @@ body{
 #storage.drag-over{
     border-color: #8df1ee;
     background-color: rgb(78 217 209 / 18%);
-}
-#training-deck > [data-character-name],
-#storage > [data-character-name]{
-    transform: scale(0.8);
 }
 #trainDiv{
     position: absolute;
