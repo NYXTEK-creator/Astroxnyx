@@ -60,6 +60,24 @@ body{
     top: 1rem;
     left: 1rem;
     z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    max-width: calc(100vw - 2rem);
+    padding: 0.45rem 0.7rem;
+    border: 1px solid rgb(197 214 239 / 55%);
+    border-radius: 0.7rem;
+    background: rgb(18 26 40 / 88%);
+    box-shadow: 0 0.2rem 0.55rem rgb(0 0 0 / 35%);
+    color: #f3f6fa;
+    font-size: 0.9rem;
+    white-space: nowrap;
+}
+#train-coins img{
+    flex: 0 0 1.5rem;
+    width: 1.5rem;
+    height: 1.5rem;
+    object-fit: contain;
 }
 #inventory{
     box-sizing: border-box;
