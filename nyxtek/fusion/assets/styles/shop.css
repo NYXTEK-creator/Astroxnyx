@@ -62,12 +62,6 @@
     font-size: clamp(0.75rem, 1.3vw, 0.95rem);
     white-space: nowrap;
 }
-.shop-currency-bar .currency-balance img {
-    flex: 0 0 1.5rem;
-    width: 1.5rem;
-    height: 1.5rem;
-    object-fit: contain;
-}
 .shop-tabs {
     display: flex;
     justify-content: center;

@@ -73,12 +73,6 @@ body{
     font-size: 0.9rem;
     white-space: nowrap;
 }
-#train-coins img{
-    flex: 0 0 1.5rem;
-    width: 1.5rem;
-    height: 1.5rem;
-    object-fit: contain;
-}
 #inventory{
     box-sizing: border-box;
     width: 100%;

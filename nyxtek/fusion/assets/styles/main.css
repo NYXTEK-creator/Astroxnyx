@@ -47,6 +47,19 @@ video {
     max-width: 100%;
 }
 
+.currency-balance {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    max-width: 100%;
+}
+.currency-balance img {
+    flex: 0 0 1.5rem;
+    width: 1.5rem;
+    height: 1.5rem;
+    object-fit: contain;
+}
+
 button,
 input,
 select {
