@@ -13,17 +13,60 @@
     margin: 0;
     transform: none;
 }
+#shop-back-to-main {
+    position: fixed;
+    z-index: 5;
+    top: 0.75rem;
+    left: 0.75rem;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    font-size: 1.75rem;
+    line-height: 1;
+    text-decoration: none;
+}
 .shop-currency-bar {
     position: static;
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
+    align-items: center;
     justify-content: center;
+    gap: 0.55rem;
     width: 100%;
     overflow: visible;
 }
 .shop-currency-group {
+    display: flex;
     flex-wrap: wrap;
     justify-content: center;
+    gap: 0.5rem;
+    width: min(100%, 54rem);
+}
+.shop-currency-bar .currency-balance {
+    box-sizing: border-box;
+    display: flex;
+    flex: 1 1 8rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-width: 7.5rem;
+    min-height: 2.75rem;
+    padding: 0.45rem 0.7rem;
+    border: 1px solid rgb(197 214 239 / 55%);
+    border-radius: 0.7rem;
+    background: rgb(18 26 40 / 88%);
+    box-shadow: 0 0.2rem 0.55rem rgb(0 0 0 / 35%);
+    color: #f3f6fa;
+    font-size: clamp(0.75rem, 1.3vw, 0.95rem);
+    white-space: nowrap;
+}
+.shop-currency-bar .currency-balance img {
+    flex: 0 0 1.5rem;
+    width: 1.5rem;
+    height: 1.5rem;
+    object-fit: contain;
 }
 .shop-tabs {
     display: flex;
