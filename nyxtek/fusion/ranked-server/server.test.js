@@ -22,14 +22,14 @@ function setup(initialDate = '2026-12-14T00:00:00.000Z') {
     let timestamp = Date.parse(initialDate);
     const service = createRankedService({ now: () => timestamp, persist: false });
     const createPlayer = (name, level = 10, deck = [card()]) => {
-        service.createSession({
+        const session = service.createSession({
             name,
             level,
             type: 'water',
             deck
         });
         const stored = Object.values(service._state.store.players).find(entry => entry.name === name);
-        return { player: stored };
+        return { player: stored, token: session.token };
     };
     return {
         service,
@@ -68,11 +68,30 @@ test('HTTP server serves API routes under the configured game path', async t => 
     assert.equal(health.status, 200);
     assert.deepEqual(await health.json(), { status: 'ok' });
 
+    const session = await fetch(`${baseUrl}/nyxtek/fusion/api/session`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+            name: 'Online',
+            level: 1,
+            type: 'water',
+            deck: [card()]
+        })
+    });
+    assert.equal(session.status, 200);
+    const onlineLeaderboard = await fetch(`${baseUrl}/nyxtek/fusion/api/leaderboard`);
+    assert.deepEqual((await onlineLeaderboard.json()).onlinePlayers, [{
+        name: 'Online',
+        level: 1,
+        type: 'water',
+        rating: 1000
+    }]);
+
     const wrongPath = await fetch(`${baseUrl}/api/health`);
     assert.equal(wrongPath.status, 404);
 });
 
-test('matchmaking requires nearby level and rating, then widens with wait time', () => {
+test('matchmaking prioritizes rating, relaxes for small queues, and widens with wait time', () => {
     const context = setup();
     const a = context.createPlayer('Alpha', 10);
     const nearby = context.createPlayer('Bravo', 11);
@@ -83,15 +102,35 @@ test('matchmaking requires nearby level and rating, then widens with wait time',
 
     const widening = setup();
     const old = widening.createPlayer('Old', 10);
-    const newPlayer = widening.createPlayer('New', 13);
+    const newPlayer = widening.createPlayer('New', 14);
     widening.service.enqueue(old.player);
-    widening.setTime('2026-12-14T00:01:31.000Z');
-    assert.equal(widening.service.enqueue(newPlayer.player).status, 'matched');
+    assert.equal(widening.service.enqueue(newPlayer.player).status, 'waiting');
+    widening.setTime('2026-12-14T00:00:30.000Z');
+    assert.equal(widening.service.pollQueue(old.player).status, 'matched');
+
+    const sparseQueue = setup();
+    const lowerRated = sparseQueue.createPlayer('Lower');
+    const higherRated = sparseQueue.createPlayer('Higher', 12);
+    sparseQueue.service._state.store.players[higherRated.player.id].rating = 1250;
+    sparseQueue.service.enqueue(lowerRated.player);
+    assert.equal(sparseQueue.service.enqueue(higherRated.player).status, 'matched');
+
+    const priority = setup();
+    const levelCloser = priority.createPlayer('Level closer', 10);
+    const ratingCloser = priority.createPlayer('Rating closer', 11);
+    const entrant = priority.createPlayer('Entrant', 10);
+    priority.service._state.store.players[levelCloser.player.id].rating = 810;
+    priority.service._state.store.players[ratingCloser.player.id].rating = 1150;
+    priority.service.enqueue(levelCloser.player);
+    assert.equal(priority.service.enqueue(ratingCloser.player).status, 'waiting');
+    const preferredMatch = priority.service.enqueue(entrant.player);
+    assert.equal(preferredMatch.status, 'matched');
+    assert.equal(preferredMatch.match.opponent.rating, 1150);
 
     const ratingContext = setup();
     const lowRated = ratingContext.createPlayer('Low');
     const highRated = ratingContext.createPlayer('High');
-    ratingContext.service._state.store.players[highRated.player.id].rating = 1300;
+    ratingContext.service._state.store.players[highRated.player.id].rating = 1400;
     ratingContext.service.enqueue(lowRated.player);
     assert.equal(ratingContext.service.enqueue(highRated.player).status, 'waiting');
     ratingContext.setTime('2026-12-14T00:00:30.000Z');
@@ -121,6 +160,23 @@ test('weekly reset awards deterministic top-25 bundles and clears weekly score',
     assert.equal(context.service.leaderboard(first.player).pendingRewards.length, 0);
     assert.equal(getRewardForRank(25).coins, 2800);
     assert.equal(getWeekId(new Date('2026-12-21T00:00:00.000Z')), '2026-12-21');
+});
+
+test('online players refresh with authenticated activity and expire after inactivity', () => {
+    const context = setup();
+    const first = context.createPlayer('Alpha');
+    context.createPlayer('Bravo');
+
+    context.setTime('2026-12-14T00:01:00.000Z');
+    context.service.authenticate(first.token);
+    context.setTime('2026-12-14T00:01:30.000Z');
+    assert.deepEqual(
+        context.service.leaderboard().onlinePlayers.map(player => player.name),
+        ['Alpha']
+    );
+
+    context.setTime('2026-12-14T00:02:30.000Z');
+    assert.deepEqual(context.service.leaderboard().onlinePlayers, []);
 });
 
 test('ratings change only after perspective reports agree; quit forfeits immediately', () => {
