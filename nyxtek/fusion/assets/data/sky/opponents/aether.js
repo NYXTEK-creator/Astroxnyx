@@ -5,8 +5,8 @@ export const aether = {
     type: 'light',
     easy: {
         level: 18,
-        coins: 3240,
-        exp: 2160,
+        coins: 2916,
+        exp: 1944,
         value: 6,
         firstTime: ['lucera', createRandomGemReward(4)],
         reward: ['lucera', 'solenne', createRandomGemReward(3)],
@@ -18,8 +18,8 @@ export const aether = {
     },
     normal: {
         level: 19,
-        coins: 3420,
-        exp: 2280,
+        coins: 3078,
+        exp: 2052,
         value: 7,
         firstTime: ['lucera', createRandomGemReward(5)],
         reward: ['lucera', 'solenne', createRandomGemReward(4)],
@@ -31,8 +31,8 @@ export const aether = {
     },
     hard: {
         level: 20,
-        coins: 3600,
-        exp: 2400,
+        coins: 3240,
+        exp: 2160,
         value: 7,
         firstTime: ['lucera', createRandomGemReward(6)],
         reward: ['lucera', 'solenne', createRandomGemReward(5)],

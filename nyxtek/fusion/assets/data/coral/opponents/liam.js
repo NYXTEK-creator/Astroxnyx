@@ -4,8 +4,8 @@ export const liam = {
     type: 'dark',
     easy: {
         level: 5,
-        coins: 295,
-        exp: 220,
+        coins: 265,
+        exp: 198,
         value: 3,
         firstTime: 'nora',
         reward: ['lumi', 'eli', '2 darkgems'],
@@ -16,8 +16,8 @@ export const liam = {
     },
     normal: {
         level: 6,
-        coins: 501,
-        exp: 352,
+        coins: 450,
+        exp: 316,
         value: 4,
         firstTime: 'necro',
         reward: ['nora', 'ember', '3 darkgems'],
@@ -30,8 +30,8 @@ export const liam = {
     },
     hard: {
         level: 8,
-        coins: 701,
-        exp: 493,
+        coins: 630,
+        exp: 443,
         value: 5,
         firstTime: 'aqua',
         reward: ['necro', 'astri', '4 darkgems'],

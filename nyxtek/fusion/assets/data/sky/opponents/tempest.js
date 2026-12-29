@@ -5,8 +5,8 @@ export const tempest = {
     type: 'electric',
     easy: {
         level: 17,
-        coins: 3060,
-        exp: 2040,
+        coins: 2754,
+        exp: 1836,
         value: 6,
         firstTime: ['voltara', createRandomGemReward(4)],
         reward: ['voltara', 'sparkwave', createRandomGemReward(3)],
@@ -18,8 +18,8 @@ export const tempest = {
     },
     normal: {
         level: 18,
-        coins: 3240,
-        exp: 2160,
+        coins: 2916,
+        exp: 1944,
         value: 6,
         firstTime: ['voltara', createRandomGemReward(5)],
         reward: ['voltara', 'sparkwave', createRandomGemReward(4)],
@@ -31,8 +31,8 @@ export const tempest = {
     },
     hard: {
         level: 19,
-        coins: 3420,
-        exp: 2280,
+        coins: 3078,
+        exp: 2052,
         value: 7,
         firstTime: ['voltara', createRandomGemReward(6)],
         reward: ['voltara', 'sparkwave', createRandomGemReward(5)],

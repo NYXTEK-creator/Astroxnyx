@@ -4,8 +4,8 @@ export const lorah = {
     type: 'fire',
     easy: {
         level: 6,
-        coins: 507,
-        exp: 348,
+        coins: 456,
+        exp: 313,
         value: 3,
         firstTime: 'eli',
         reward: ['kera', 'nora', '3 darkgems'],
@@ -16,8 +16,8 @@ export const lorah = {
     },
     normal: {
         level: 7,
-        coins: 863,
-        exp: 594,
+        coins: 776,
+        exp: 534,
         value: 4,
         firstTime: 'flori',
         reward: ['eli', 'flora', '3 naturegems'],
@@ -29,8 +29,8 @@ export const lorah = {
     },
     hard: {
         level: 9,
-        coins: 1208,
-        exp: 829,
+        coins: 1087,
+        exp: 746,
         value: 5,
         firstTime: ['electro', '3 lightgems'],
         reward: ['ember', 'aqua', '4 electricgems'],

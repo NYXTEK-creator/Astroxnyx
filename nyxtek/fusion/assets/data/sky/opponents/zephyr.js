@@ -5,8 +5,8 @@ export const zephyr = {
     type: 'electric',
     easy: {
         level: 12,
-        coins: 2160,
-        exp: 1440,
+        coins: 1944,
+        exp: 1296,
         value: 4,
         firstTime: ['arclight', createRandomGemReward(4)],
         reward: ['sparkwave', 'arclight', createRandomGemReward(3)],
@@ -18,8 +18,8 @@ export const zephyr = {
     },
     normal: {
         level: 13,
-        coins: 2340,
-        exp: 1560,
+        coins: 2106,
+        exp: 1404,
         value: 5,
         firstTime: ['arclight', createRandomGemReward(5)],
         reward: ['sparkwave', 'arclight', createRandomGemReward(4)],
@@ -31,8 +31,8 @@ export const zephyr = {
     },
     hard: {
         level: 14,
-        coins: 2520,
-        exp: 1680,
+        coins: 2268,
+        exp: 1512,
         value: 5,
         firstTime: ['arclight', createRandomGemReward(6)],
         reward: ['sparkwave', 'arclight', createRandomGemReward(5)],

@@ -4,8 +4,8 @@ export const zach = {
     type: 'electric',
     easy: {
         level: 6,
-        coins: 354,
-        exp: 242,
+        coins: 318,
+        exp: 217,
         value: 3,
         firstTime: 'ember',
         reward: ['flambae', 'aqua', '2 firegems'],
@@ -16,8 +16,8 @@ export const zach = {
     },
     normal: {
         level: 7,
-        coins: 602,
-        exp: 411,
+        coins: 541,
+        exp: 369,
         value: 4,
         firstTime: 'flambae',
         reward: ['ember', 'eli', '3 firegems'],
@@ -29,8 +29,8 @@ export const zach = {
     },
     hard: {
         level: 8,
-        coins: 842,
-        exp: 576,
+        coins: 757,
+        exp: 518,
         value: 5,
         firstTime: 'demoni',
         reward: ['flambae', 'lumi', '4 firegems'],

@@ -5,8 +5,8 @@ export const solara = {
     type: 'light',
     easy: {
         level: 16,
-        coins: 2880,
-        exp: 1920,
+        coins: 2592,
+        exp: 1728,
         value: 6,
         firstTime: ['solenne', createRandomGemReward(4)],
         reward: ['solenne', 'aurelia', createRandomGemReward(3)],
@@ -18,8 +18,8 @@ export const solara = {
     },
     normal: {
         level: 17,
-        coins: 3060,
-        exp: 2040,
+        coins: 2754,
+        exp: 1836,
         value: 6,
         firstTime: ['solenne', createRandomGemReward(5)],
         reward: ['solenne', 'aurelia', createRandomGemReward(4)],
@@ -31,8 +31,8 @@ export const solara = {
     },
     hard: {
         level: 18,
-        coins: 3240,
-        exp: 2160,
+        coins: 2916,
+        exp: 1944,
         value: 6,
         firstTime: ['solenne', createRandomGemReward(6)],
         reward: ['solenne', 'aurelia', createRandomGemReward(5)],

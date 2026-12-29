@@ -4,8 +4,8 @@ export const joseph = {
     type: 'electric',
     easy: {
         level: 10,
-        coins: 601,
-        exp: 410,
+        coins: 540,
+        exp: 369,
         value: 3,
         firstTime: 'leafi',
         reward: ['ember', 'mari', '2 electricgems'],
@@ -17,8 +17,8 @@ export const joseph = {
     },
     normal: {
         level: 12,
-        coins: 590,
-        exp: 594,
+        coins: 531,
+        exp: 534,
         value: 4,
         firstTime: 'ember',
         reward: ['voltin', 'shadewisp', '3 darkgems'],
@@ -30,8 +30,8 @@ export const joseph = {
     },
     hard: {
         level: 13,
-        coins: 825,
-        exp: 829,
+        coins: 742,
+        exp: 746,
         value: 5,
         firstTime: 'ioni',
         reward: ['liqui', 'lumi', '4 lightgems'],

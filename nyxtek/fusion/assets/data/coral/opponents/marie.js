@@ -4,8 +4,8 @@ export const marie = {
     type: 'light',
     easy: {
         level: 6,
-        coins: 423,
-        exp: 290,
+        coins: 380,
+        exp: 261,
         value: 3,
         firstTime: 'lumi',
         reward: ['astri', 'mari', '2 lightgems'],
@@ -16,8 +16,8 @@ export const marie = {
     },
     normal: {
         level: 7,
-        coins: 722,
-        exp: 493,
+        coins: 649,
+        exp: 443,
         value: 4,
         firstTime: 'astri',
         reward: ['lumi', 'flora', '3 lightgems'],
@@ -29,8 +29,8 @@ export const marie = {
     },
     hard: {
         level: 9,
-        coins: 1011,
-        exp: 691,
+        coins: 909,
+        exp: 621,
         value: 5,
         firstTime: 'solare',
         reward: ['ember', 'nora', '4 lightgems'],

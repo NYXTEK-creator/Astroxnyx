@@ -4,8 +4,8 @@ export const matthew = {
     type: 'fire',
     easy: {
         level: 10,
-        coins: 722,
-        exp: 493,
+        coins: 649,
+        exp: 443,
         value: 3,
         firstTime: 'liqui',
         reward: ['nora', 'astri', '2 darkgems'],
@@ -19,8 +19,8 @@ export const matthew = {
     },
     normal: {
         level: 12,
-        coins: 1227,
-        exp: 838,
+        coins: 1104,
+        exp: 754,
         value: 4,
         firstTime: 'magi',
         reward: ['flambae', 'eli', '3 naturegems'],
@@ -34,8 +34,8 @@ export const matthew = {
     },
     hard: {
         level: 13,
-        coins: 1718,
-        exp: 1173,
+        coins: 1546,
+        exp: 1055,
         value: 5,
         firstTime: ['holly', '4 lightgems'],
         reward: ['liqui', 'fita', '4 firegems'],

@@ -5,8 +5,8 @@ export const avery = {
     type: 'water',
     easy: {
         level: 6,
-        coins: 1219,
-        exp: 846,
+        coins: 1097,
+        exp: 761,
         value: 3,
         firstTime: ['hydro', createRandomGemReward(2)],
         reward: ['rivera', 'marine', createRandomGemReward(2)],
@@ -18,8 +18,8 @@ export const avery = {
     },
     normal: {
         level: 7,
-        coins: 1706,
-        exp: 1184,
+        coins: 1535,
+        exp: 1065,
         value: 4,
         firstTime: ['rivera', createRandomGemReward(3)],
         reward: ['hydro', 'marine', createRandomGemReward(3)],
@@ -31,8 +31,8 @@ export const avery = {
     },
     hard: {
         level: 8,
-        coins: 2901,
-        exp: 2012,
+        coins: 2610,
+        exp: 1810,
         value: 5,
         firstTime: ['marine', createRandomGemReward(4)],
         reward: ['hydro', 'rivera', createRandomGemReward(4)],

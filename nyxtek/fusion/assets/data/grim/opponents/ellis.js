@@ -5,8 +5,8 @@ export const ellis = {
     type: 'light',
     easy: {
         level: 10,
-        coins: 960,
-        exp: 640,
+        coins: 864,
+        exp: 576,
         value: 3,
         firstTime: ['auren', createRandomGemReward(2)],
         reward: ['glint', 'siri', createRandomGemReward(2)],
@@ -18,8 +18,8 @@ export const ellis = {
     },
     normal: {
         level: 11,
-        coins: 1440,
-        exp: 960,
+        coins: 1296,
+        exp: 864,
         value: 4,
         firstTime: ['glint', createRandomGemReward(3)],
         reward: ['auren', 'siri', createRandomGemReward(3)],
@@ -31,8 +31,8 @@ export const ellis = {
     },
     hard: {
         level: 12,
-        coins: 1920,
-        exp: 1280,
+        coins: 1728,
+        exp: 1152,
         value: 5,
         firstTime: ['siri', createRandomGemReward(4)],
         reward: ['auren', 'glint', createRandomGemReward(4)],

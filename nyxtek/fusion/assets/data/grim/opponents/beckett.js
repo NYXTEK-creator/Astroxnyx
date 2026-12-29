@@ -5,8 +5,8 @@ export const beckett = {
     type: 'fire',
     easy: {
         level: 7,
-        coins: 1463,
-        exp: 1015,
+        coins: 1316,
+        exp: 913,
         value: 3,
         firstTime: ['flambo', createRandomGemReward(2)],
         reward: ['pyrel', 'lavae', createRandomGemReward(2)],
@@ -17,8 +17,8 @@ export const beckett = {
     },
     normal: {
         level: 8,
-        coins: 1170,
-        exp: 1421,
+        coins: 1053,
+        exp: 1278,
         value: 4,
         firstTime: ['pyrel', createRandomGemReward(3)],
         reward: ['flambo', 'lavae', createRandomGemReward(3)],
@@ -29,8 +29,8 @@ export const beckett = {
     },
     hard: {
         level: 9,
-        coins: 1560,
-        exp: 2416,
+        coins: 1404,
+        exp: 2174,
         value: 5,
         firstTime: ['lavae', createRandomGemReward(4)],
         reward: ['flambo', 'pyrel', createRandomGemReward(4)],

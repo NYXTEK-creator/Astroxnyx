@@ -4,8 +4,8 @@ export const isaiah = {
     type: 'light',
     easy: {
         level: 11,
-        coins: 866,
-        exp: 591,
+        coins: 779,
+        exp: 531,
         value: 3,
         firstTime: 'kera',
         reward: ['eli', 'ember', '2 naturegems'],
@@ -17,8 +17,8 @@ export const isaiah = {
     },
     normal: {
         level: 12,
-        coins: 1472,
-        exp: 1005,
+        coins: 1324,
+        exp: 904,
         value: 4,
         firstTime: 'gassy',
         reward: ['fita', 'necro', '3 watergems'],
@@ -30,8 +30,8 @@ export const isaiah = {
     },
     hard: {
         level: 14,
-        coins: 2062,
-        exp: 1408,
+        coins: 1855,
+        exp: 1267,
         value: 5,
         firstTime: ['lavae', '3 firegems'],
         reward: ['voltin', 'mari', '4 lightgems'],

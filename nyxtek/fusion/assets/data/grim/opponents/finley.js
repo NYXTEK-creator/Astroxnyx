@@ -5,8 +5,8 @@ export const finley = {
     type: 'dark',
     easy: {
         level: 11,
-        coins: 1020,
-        exp: 680,
+        coins: 918,
+        exp: 612,
         value: 3,
         firstTime: ['umbra', createRandomGemReward(2)],
         reward: ['zyth', 'umbrin', createRandomGemReward(2)],
@@ -18,8 +18,8 @@ export const finley = {
     },
     normal: {
         level: 12,
-        coins: 1530,
-        exp: 1020,
+        coins: 1377,
+        exp: 918,
         value: 4,
         firstTime: ['zyth', createRandomGemReward(3)],
         reward: ['umbra', 'umbrin', createRandomGemReward(3)],
@@ -31,8 +31,8 @@ export const finley = {
     },
     hard: {
         level: 13,
-        coins: 2040,
-        exp: 1360,
+        coins: 1836,
+        exp: 1224,
         value: 5,
         firstTime: ['zyth', createRandomGemReward(4)],
         reward: ['umbra', 'umbrin', createRandomGemReward(4)],

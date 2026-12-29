@@ -4,8 +4,8 @@ export const kris = {
     type: 'water',
     easy: {
         level: 10,
-        coins: 501,
-        exp: 342,
+        coins: 450,
+        exp: 307,
         value: 3,
         firstTime: 'raylet',
         reward: ['voltin', 'blazo', '2 firegems'],
@@ -20,8 +20,8 @@ export const kris = {
     },
     normal: {
         level: 12,
-        coins: 852,
-        exp: 581,
+        coins: 766,
+        exp: 522,
         value: 4,
         firstTime: 'flora',
         reward: ['liqui', 'necro', '3 watergems'],
@@ -33,8 +33,8 @@ export const kris = {
     },
     hard: {
         level: 13,
-        coins: 1192,
-        exp: 813,
+        coins: 1072,
+        exp: 731,
         value: 5,
         firstTime: 'angi',
         reward: ['flambae', 'fita', '4 naturegems'],

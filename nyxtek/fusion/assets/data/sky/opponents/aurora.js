@@ -5,8 +5,8 @@ export const aurora = {
     type: 'light',
     easy: {
         level: 14,
-        coins: 2520,
-        exp: 1680,
+        coins: 2268,
+        exp: 1512,
         value: 5,
         firstTime: ['aurelia', createRandomGemReward(4)],
         reward: ['aurelia', 'lucera', createRandomGemReward(3)],
@@ -18,8 +18,8 @@ export const aurora = {
     },
     normal: {
         level: 15,
-        coins: 2700,
-        exp: 1800,
+        coins: 2430,
+        exp: 1620,
         value: 5,
         firstTime: ['aurelia', createRandomGemReward(5)],
         reward: ['aurelia', 'lucera', createRandomGemReward(4)],
@@ -31,8 +31,8 @@ export const aurora = {
     },
     hard: {
         level: 16,
-        coins: 2880,
-        exp: 1920,
+        coins: 2592,
+        exp: 1728,
         value: 6,
         firstTime: ['aurelia', createRandomGemReward(6)],
         reward: ['aurelia', 'lucera', createRandomGemReward(5)],

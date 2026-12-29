@@ -5,8 +5,8 @@ export const delaney = {
     type: 'electric',
     easy: {
         level: 9,
-        coins: 900,
-        exp: 600,
+        coins: 810,
+        exp: 540,
         value: 3,
         firstTime: ['electro', createRandomGemReward(2)],
         reward: ['rappit', 'zappit', createRandomGemReward(2)],
@@ -18,8 +18,8 @@ export const delaney = {
     },
     normal: {
         level: 10,
-        coins: 1350,
-        exp: 900,
+        coins: 1215,
+        exp: 810,
         value: 4,
         firstTime: ['rappit', createRandomGemReward(3)],
         reward: ['electro', 'zappit', createRandomGemReward(3)],
@@ -31,8 +31,8 @@ export const delaney = {
     },
     hard: {
         level: 11,
-        coins: 1800,
-        exp: 1200,
+        coins: 1620,
+        exp: 1080,
         value: 5,
         firstTime: ['zappit', createRandomGemReward(4)],
         reward: ['electro', 'rappit', createRandomGemReward(4)],

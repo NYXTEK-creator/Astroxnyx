@@ -5,8 +5,8 @@ export const cirrus = {
     type: 'water',
     easy: {
         level: 13,
-        coins: 2340,
-        exp: 1560,
+        coins: 2106,
+        exp: 1404,
         value: 5,
         firstTime: ['tidalyn', createRandomGemReward(4)],
         reward: ['tidalyn', 'mariva', createRandomGemReward(3)],
@@ -18,8 +18,8 @@ export const cirrus = {
     },
     normal: {
         level: 14,
-        coins: 2520,
-        exp: 1680,
+        coins: 2268,
+        exp: 1512,
         value: 5,
         firstTime: ['tidalyn', createRandomGemReward(5)],
         reward: ['tidalyn', 'mariva', createRandomGemReward(4)],
@@ -31,8 +31,8 @@ export const cirrus = {
     },
     hard: {
         level: 15,
-        coins: 2700,
-        exp: 1800,
+        coins: 2430,
+        exp: 1620,
         value: 5,
         firstTime: ['tidalyn', createRandomGemReward(6)],
         reward: ['tidalyn', 'mariva', createRandomGemReward(5)],

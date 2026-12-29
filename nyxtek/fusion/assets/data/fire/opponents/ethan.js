@@ -4,8 +4,8 @@ export const ethan = {
     type: 'dark',
     easy: {
         level: 11,
-        coins: 1040,
-        exp: 710,
+        coins: 936,
+        exp: 639,
         value: 3,
         firstTime: 'vapora',
         reward: ['mari', 'ember', '2 watergems'],
@@ -17,8 +17,8 @@ export const ethan = {
     },
     normal: {
         level: 12,
-        coins: 1767,
-        exp: 1207,
+        coins: 1590,
+        exp: 1086,
         value: 4,
         firstTime: 'plasmi',
         reward: ['flora', 'blazo', '3 electricgems'],
@@ -30,8 +30,8 @@ export const ethan = {
     },
     hard: {
         level: 14,
-        coins: 2474,
-        exp: 1690,
+        coins: 2226,
+        exp: 1521,
         value: 5,
         firstTime: ['fysi', '3 darkgems'],
         reward: ['leafyx', 'solare', '4 firegems'],

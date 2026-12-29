@@ -5,8 +5,8 @@ export const stratus = {
     type: 'water',
     easy: {
         level: 15,
-        coins: 2700,
-        exp: 1800,
+        coins: 2430,
+        exp: 1620,
         value: 5,
         firstTime: ['nerissa', createRandomGemReward(4)],
         reward: ['nerissa', 'tidalyn', createRandomGemReward(3)],
@@ -18,8 +18,8 @@ export const stratus = {
     },
     normal: {
         level: 16,
-        coins: 2880,
-        exp: 1920,
+        coins: 2592,
+        exp: 1728,
         value: 6,
         firstTime: ['nerissa', createRandomGemReward(5)],
         reward: ['nerissa', 'tidalyn', createRandomGemReward(4)],
@@ -31,8 +31,8 @@ export const stratus = {
     },
     hard: {
         level: 17,
-        coins: 3060,
-        exp: 2040,
+        coins: 2754,
+        exp: 1836,
         value: 6,
         firstTime: ['nerissa', createRandomGemReward(6)],
         reward: ['nerissa', 'tidalyn', createRandomGemReward(5)],

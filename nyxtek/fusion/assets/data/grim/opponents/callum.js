@@ -5,8 +5,8 @@ export const callum = {
     type: 'nature',
     easy: {
         level: 8,
-        coins: 840,
-        exp: 560,
+        coins: 756,
+        exp: 504,
         value: 3,
         firstTime: ['fysi', createRandomGemReward(2)],
         reward: ['leafyx', 'shrubi', createRandomGemReward(2)],
@@ -18,8 +18,8 @@ export const callum = {
     },
     normal: {
         level: 9,
-        coins: 1260,
-        exp: 840,
+        coins: 1134,
+        exp: 756,
         value: 4,
         firstTime: ['leafyx', createRandomGemReward(3)],
         reward: ['fysi', 'shrubi', createRandomGemReward(3)],
@@ -31,8 +31,8 @@ export const callum = {
     },
     hard: {
         level: 10,
-        coins: 1680,
-        exp: 1120,
+        coins: 1512,
+        exp: 1008,
         value: 5,
         firstTime: ['shrubi', createRandomGemReward(4)],
         reward: ['fysi', 'leafyx', createRandomGemReward(4)],
