@@ -48,23 +48,22 @@ function normalizeFirstTimeRewardIds(rewardIds) {
     });
 }
 
-const playerExperienceRequirements = [229]; // Median Floral Valley Normal XP reward.
+function getQuadraticExperienceRequirement(level, entityName) {
+    const experience = level ** 2 + 13 * level + 86;
+    if (!Number.isSafeInteger(experience) || experience < 1) {
+        throw new RangeError(
+            `The ${entityName} experience requirement exceeds the supported range.`
+        );
+    }
+    return experience;
+}
 
 export function getExperienceForLevel(level) {
     if (!Number.isSafeInteger(level) || level < 1) {
         throw new TypeError('Player level must be a positive safe integer.');
     }
 
-    while (playerExperienceRequirements.length < level) {
-        const previousRequirement =
-            playerExperienceRequirements[playerExperienceRequirements.length - 1];
-        const nextRequirement = Math.ceil(previousRequirement * 1.2);
-        if (!Number.isSafeInteger(nextRequirement)) {
-            throw new RangeError('The experience requirement exceeds the supported range.');
-        }
-        playerExperienceRequirements.push(nextRequirement);
-    }
-    return playerExperienceRequirements[level - 1];
+    return getQuadraticExperienceRequirement(level, 'Player');
 }
 
 export function getCardExperienceForLevel(level) {
@@ -72,11 +71,7 @@ export function getCardExperienceForLevel(level) {
         throw new TypeError('Card level must be a positive safe integer.');
     }
 
-    const experience = level ** 2 + 13 * level + 86;
-    if (!Number.isSafeInteger(experience) || experience < 1) {
-        throw new RangeError('The card experience requirement exceeds the supported range.');
-    }
-    return experience;
+    return getQuadraticExperienceRequirement(level, 'Card');
 }
 
 export function getCardSalePrice(card) {
