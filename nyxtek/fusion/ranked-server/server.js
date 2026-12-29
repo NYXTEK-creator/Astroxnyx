@@ -14,6 +14,8 @@ const MAX_CARD_LEVEL = 100;
 const MAX_SLOT = 4;
 const MAX_MATCH_ROUNDS = 100;
 const MAX_MATCH_EVENTS = 1000;
+const ONLINE_TIMEOUT_MS = 90_000;
+const MATCHMAKING_FULL_QUEUE_SIZE = 4;
 const PLAYER_TYPES = new Set(['fire', 'water', 'nature', 'electric', 'dark', 'light']);
 const RANK_VALUES = ['bronze', 'silver', 'gold'];
 const CHARACTER_DIRECTORY = resolve(dirname(fileURLToPath(import.meta.url)), '../assets/data/characters');
@@ -223,6 +225,7 @@ export function createRankedService(options = {}) {
     const queue = [];
     const matches = new Map();
     const playerMatches = new Map();
+    const onlinePlayers = new Map();
     const flush = options.persist === false ? () => {} : () => {
         mkdirSync(dirname(filePath), { recursive: true });
         const temporaryPath = `${filePath}.${process.pid}.${randomUUID()}.tmp`;
@@ -239,6 +242,27 @@ export function createRankedService(options = {}) {
 
     function currentDate() {
         return new Date(now());
+    }
+
+    function markOnline(player) {
+        onlinePlayers.set(player.id, { player, lastSeen: now() });
+    }
+
+    function listOnlinePlayers() {
+        const timestamp = now();
+        for (const [playerId, presence] of onlinePlayers) {
+            if (timestamp - presence.lastSeen >= ONLINE_TIMEOUT_MS) {
+                onlinePlayers.delete(playerId);
+            }
+        }
+        return [...onlinePlayers.values()]
+            .map(({ player }) => ({
+                name: player.name,
+                level: player.level,
+                type: player.type,
+                rating: player.rating
+            }))
+            .sort((first, second) => first.name.localeCompare(second.name));
     }
 
     function refreshSeason() {
@@ -272,6 +296,7 @@ export function createRankedService(options = {}) {
         if (!token || typeof token !== 'string') fail('Bearer token is required.', 401, 'unauthorized');
         const player = lookupToken(token);
         if (!player) fail('Bearer token is invalid.', 401, 'unauthorized');
+        markOnline(player);
         return player;
     }
 
@@ -279,13 +304,33 @@ export function createRankedService(options = {}) {
         return sortPlayers(Object.values(store.players)).findIndex(entry => entry.id === player.id) + 1;
     }
 
-    function canMatch(first, second, timestamp) {
+    function canMatch(first, second, timestamp, queueSize) {
         const waitA = Math.max(0, timestamp - first.enqueuedAt);
         const waitB = Math.max(0, timestamp - second.enqueuedAt);
-        const levelRange = Math.min(10, 1 + Math.floor(Math.max(waitA, waitB) / 30_000));
-        const ratingRange = Math.min(2000, 100 + Math.floor(Math.max(waitA, waitB) / 15_000) * 100);
+        const scarcity = Math.max(0, MATCHMAKING_FULL_QUEUE_SIZE - queueSize);
+        const levelRange = Math.min(10,
+            1 + Math.floor(Math.max(waitA, waitB) / 30_000) + scarcity);
+        const ratingRange = Math.min(2000,
+            100 + Math.floor(Math.max(waitA, waitB) / 15_000) * 100 + scarcity * 100);
         return Math.abs(first.profile.level - second.profile.level) <= levelRange &&
             Math.abs(first.profile.rating - second.profile.rating) <= ratingRange;
+    }
+
+    function findBestPartnerIndex(entry, timestamp, queueSize) {
+        const candidates = queue
+            .map((candidate, index) => ({ candidate, index }))
+            .filter(({ candidate }) =>
+                candidate.playerId !== entry.playerId &&
+                canMatch(entry, candidate, timestamp, queueSize)
+            );
+        candidates.sort((a, b) =>
+            Math.abs(entry.profile.rating - a.candidate.profile.rating) -
+                Math.abs(entry.profile.rating - b.candidate.profile.rating) ||
+            Math.abs(entry.profile.level - a.candidate.profile.level) -
+                Math.abs(entry.profile.level - b.candidate.profile.level) ||
+            a.candidate.enqueuedAt - b.candidate.enqueuedAt
+        );
+        return candidates[0]?.index ?? -1;
     }
 
     function makeMatch(first, second) {
@@ -445,6 +490,7 @@ export function createRankedService(options = {}) {
                 };
                 store.players[player.id] = player;
                 flush();
+                markOnline(player);
                 return { player: playerSummary(player, getRank(player)), token: sessionToken };
             }
             player.name = normalizedName;
@@ -452,6 +498,7 @@ export function createRankedService(options = {}) {
             player.type = type;
             player.deck = snapshot;
             flush();
+            markOnline(player);
             return { player: playerSummary(player, getRank(player)) };
         },
 
@@ -475,9 +522,7 @@ export function createRankedService(options = {}) {
                 waiting.profile.type = player.type;
                 waiting.profile.rating = player.rating;
                 waiting.profile.deck = player.deck.map(card => ({ ...card }));
-                const partnerIndex = queue.findIndex(entry =>
-                    entry.playerId !== player.id && canMatch(waiting, entry, now())
-                );
+                const partnerIndex = findBestPartnerIndex(waiting, now(), queue.length);
                 if (partnerIndex >= 0) {
                     const [partner] = queue.splice(partnerIndex, 1);
                     queue.splice(queue.indexOf(waiting), 1);
@@ -498,8 +543,7 @@ export function createRankedService(options = {}) {
                     deck: player.deck.map(card => ({ ...card }))
                 }
             };
-            const partnerIndex = queue.findIndex(waiting => waiting.playerId !== player.id &&
-                canMatch(waiting, entry, now()));
+            const partnerIndex = findBestPartnerIndex(entry, now(), queue.length + 1);
             if (partnerIndex >= 0) {
                 const [partner] = queue.splice(partnerIndex, 1);
                 const match = makeMatch(partner, entry);
@@ -548,9 +592,7 @@ export function createRankedService(options = {}) {
             const status = queueStatus(player);
             if (status.status !== 'waiting') return status;
             const waiting = queue.find(entry => entry.playerId === player.id);
-            const partnerIndex = queue.findIndex(entry =>
-                entry.playerId !== player.id && canMatch(waiting, entry, now())
-            );
+            const partnerIndex = findBestPartnerIndex(waiting, now(), queue.length);
             if (partnerIndex < 0) return status;
             const [partner] = queue.splice(partnerIndex, 1);
             queue.splice(queue.indexOf(waiting), 1);
@@ -658,6 +700,7 @@ export function createRankedService(options = {}) {
 
         leaderboard(player = null) {
             refreshSeason();
+            if (player) markOnline(player);
             const rows = sortPlayers(Object.values(store.players)).slice(0, 100).map((entry, index) => ({
                 rank: index + 1,
                 name: entry.name,
@@ -668,6 +711,7 @@ export function createRankedService(options = {}) {
                 weekId: store.season.weekId,
                 endsAt: getWeekEndsAt(store.season.weekId),
                 rows,
+                onlinePlayers: listOnlinePlayers(),
                 pendingRewards: player ? (player.pendingRewards ?? []).map(reward => ({ ...reward, bundle: { ...reward.bundle } })) : []
             };
         },
