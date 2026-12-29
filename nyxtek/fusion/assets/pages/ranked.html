@@ -8,7 +8,7 @@
     <link rel="icon" type="image/x-icon" href="../images/icons/gameicon.ico">
     <script type="module" src="../animations/background.js"></script>
     <script type="module" src="../scripts/game/navigate.js"></script>
-    <script type="module" src="../scripts/game/ranked.js"></script>
+    <script type="module" src="../scripts/game/ranked.js?v=66"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Isometra&family=Orbitron&family=Cinzel&display=swap" rel="stylesheet">
@@ -30,6 +30,19 @@
             <h2 id="ranked-connection-title">Ranked service</h2>
             <p id="ranked-connection-status" class="ranked-status" role="status" aria-live="polite">
                 Connecting to the ranked service...
+            </p>
+        </section>
+
+        <section class="ranked-panel ranked-online" aria-labelledby="ranked-online-title">
+            <div class="ranked-online-heading">
+                <h2 id="ranked-online-title">Players online</h2>
+                <p id="ranked-online-count" role="status" aria-live="polite">Checking...</p>
+            </div>
+            <ul id="ranked-online-list" class="ranked-online-list">
+                <li>Loading players...</li>
+            </ul>
+            <p id="ranked-online-status" class="ranked-hint">
+                Players active in ranked within the last 90 seconds.
             </p>
         </section>
 
