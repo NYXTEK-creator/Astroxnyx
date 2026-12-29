@@ -20,6 +20,9 @@ const seasonLabel = document.querySelector('#ranked-season');
 const queueButton = document.querySelector('#ranked-queue');
 const cancelButton = document.querySelector('#ranked-cancel');
 const queueStatus = document.querySelector('#ranked-queue-status');
+const onlineCount = document.querySelector('#ranked-online-count');
+const onlineList = document.querySelector('#ranked-online-list');
+const onlineStatus = document.querySelector('#ranked-online-status');
 const leaderboardBody = document.querySelector('#ranked-leaderboard');
 const leaderboardStatus = document.querySelector('#ranked-leaderboard-status');
 const rewardsSection = document.querySelector('#ranked-rewards');
@@ -35,6 +38,9 @@ if (!(connectionStatus instanceof HTMLElement) ||
     !(queueButton instanceof HTMLButtonElement) ||
     !(cancelButton instanceof HTMLButtonElement) ||
     !(queueStatus instanceof HTMLElement) ||
+    !(onlineCount instanceof HTMLElement) ||
+    !(onlineList instanceof HTMLUListElement) ||
+    !(onlineStatus instanceof HTMLElement) ||
     !(leaderboardBody instanceof HTMLElement) ||
     !(leaderboardStatus instanceof HTMLElement) ||
     !(rewardsSection instanceof HTMLElement) ||
@@ -183,6 +189,31 @@ function renderLeaderboard(rows) {
     }
 }
 
+function renderOnlinePlayers(players) {
+    if (!Array.isArray(players)) {
+        throw new Error('The ranked server returned an invalid online-player list.');
+    }
+    onlineCount.textContent = `${players.length} player${players.length === 1 ? '' : 's'} online`;
+    onlineList.replaceChildren();
+    if (players.length === 0) {
+        const emptyEntry = document.createElement('li');
+        emptyEntry.textContent = 'No ranked players are online right now.';
+        onlineList.append(emptyEntry);
+        return;
+    }
+    for (const player of players) {
+        if (!player || typeof player.name !== 'string' ||
+            !Number.isSafeInteger(player.level) ||
+            !Number.isSafeInteger(player.rating)) {
+            throw new Error('The ranked server returned an invalid online-player profile.');
+        }
+        const entry = document.createElement('li');
+        entry.textContent =
+            `${player.name} · Level ${player.level} · ${player.rating.toLocaleString()} points`;
+        onlineList.append(entry);
+    }
+}
+
 function renderSeason(endsAt) {
     const end = new Date(endsAt);
     if (Number.isNaN(end.getTime())) {
@@ -203,12 +234,18 @@ async function refreshRankedData() {
         const leaderboard = await request('/api/leaderboard');
         renderPlayer(profile);
         renderLeaderboard(leaderboard.rows);
+        renderOnlinePlayers(leaderboard.onlinePlayers);
         renderRewards(leaderboard.pendingRewards);
         renderSeason(leaderboard.endsAt);
         leaderboardStatus.textContent = '';
         connectionStatus.textContent = 'Connected to the ranked server.';
         connectionStatus.dataset.state = 'connected';
         queueButton.disabled = false;
+        onlineStatus.textContent =
+            'Players active in ranked within the last 90 seconds. Refreshes every 30 seconds.';
+        if (onlineRefreshTimer === null) {
+            onlineRefreshTimer = window.setInterval(refreshOnlinePlayers, 30_000);
+        }
         return true;
     } catch (error) {
         connectionStatus.textContent = error.message;
@@ -216,6 +253,26 @@ async function refreshRankedData() {
         leaderboardStatus.textContent = 'Could not load ranked data.';
         queueButton.disabled = true;
         return false;
+    }
+}
+
+let onlineRefreshTimer = null;
+let refreshingOnlinePlayers = false;
+
+async function refreshOnlinePlayers() {
+    if (refreshingOnlinePlayers) {
+        return;
+    }
+    refreshingOnlinePlayers = true;
+    try {
+        const leaderboard = await request('/api/leaderboard');
+        renderOnlinePlayers(leaderboard.onlinePlayers);
+        onlineStatus.textContent =
+            'Players active in ranked within the last 90 seconds. Refreshes every 30 seconds.';
+    } catch (error) {
+        onlineStatus.textContent = `Could not refresh online players: ${error.message}`;
+    } finally {
+        refreshingOnlinePlayers = false;
     }
 }
 
@@ -247,7 +304,7 @@ async function pollQueue() {
         if (result.status === 'waiting') {
             const seconds = Math.floor((Date.now() - queueStartedAt) / 1000);
             queueStatus.textContent =
-                `Searching for a nearby level and rank · ${seconds}s`;
+                `Searching for a nearby rank and level · ${seconds}s`;
             return;
         }
         stopQueuePolling();
@@ -289,7 +346,7 @@ queueButton.addEventListener('click', async () => {
         queueStartedAt = Date.now();
         queueButton.hidden = true;
         cancelButton.hidden = false;
-        queueStatus.textContent = 'Searching for a nearby level and rank...';
+        queueStatus.textContent = 'Searching for a nearby rank and level...';
         queueTimer = window.setInterval(pollQueue, 1000);
         await pollQueue();
     } catch (error) {
