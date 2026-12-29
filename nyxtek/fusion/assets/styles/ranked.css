@@ -50,6 +50,44 @@
     margin-bottom: 1rem;
 }
 
+.ranked-online {
+    margin-bottom: 1rem;
+}
+
+.ranked-online-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.ranked-online-heading h2 {
+    margin-bottom: 0.5rem;
+}
+
+.ranked-online-heading p {
+    margin: 0;
+    color: var(--text-soft);
+    font-size: 0.9rem;
+}
+
+.ranked-online-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ranked-online-list li {
+    padding: 0.4rem 0.65rem;
+    border: 1px solid rgb(240 248 255 / 28%);
+    border-radius: 999px;
+    color: var(--text-primary);
+    font-size: 0.9rem;
+}
+
 .ranked-actions button,
 .ranked-rewards button {
     min-height: 2.9rem;
@@ -160,7 +198,7 @@
     background: rgb(62 194 235 / 14%);
 }
 
-@media (max-width: 760px) {
+@media (max-width: 900px) {
     .ranked-content {
         width: min(100% - 1rem, 40rem);
         padding-top: 4.5rem;
@@ -171,7 +209,7 @@
     }
 
     .ranked-heading .title {
-        font-size: clamp(2rem, 9vw, 3rem);
+        font-size: clamp(1.6rem, 7vw, 2.4rem);
     }
 }
 
