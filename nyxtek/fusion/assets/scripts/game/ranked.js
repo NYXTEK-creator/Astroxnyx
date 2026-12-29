@@ -4,13 +4,14 @@ import {
     getInventoryCards,
     getPlayerLevel,
     getPlayerName,
-    getPlayerType
+    getPlayerType,
+    hasSavedProfile
 } from './saves.js';
-import { RANKED_API_BASE_URL } from './rankedConfig.js';
-
-const TOKEN_KEY = 'fusion-ranked-token';
-const APPLIED_REWARDS_KEY = 'fusion-ranked-applied-rewards';
-const MATCH_KEY = 'fusion-ranked-match';
+import {
+    APPLIED_REWARDS_KEY,
+    MATCH_KEY,
+    requestRankedApi as request
+} from './rankedApi.js';
 
 const connectionStatus = document.querySelector('#ranked-connection-status');
 const playerNameLabel = document.querySelector('#ranked-player-name');
@@ -51,49 +52,6 @@ if (!(connectionStatus instanceof HTMLElement) ||
 }
 
 connectionStatus.textContent = 'Connecting to the ranked service...';
-
-function getToken() {
-    const savedToken = window.localStorage.getItem(TOKEN_KEY);
-    if (savedToken) {
-        return savedToken;
-    }
-
-    const bytes = new Uint8Array(32);
-    window.crypto.getRandomValues(bytes);
-    const token = [...bytes]
-        .map(byte => byte.toString(16).padStart(2, '0'))
-        .join('');
-    window.localStorage.setItem(TOKEN_KEY, token);
-    return token;
-}
-
-async function request(path, options = {}) {
-    const controller = new AbortController();
-    const timeout = window.setTimeout(() => controller.abort(), 10000);
-    try {
-        const response = await fetch(`${RANKED_API_BASE_URL}${path}`, {
-            ...options,
-            signal: controller.signal,
-            headers: {
-                Authorization: `Bearer ${getToken()}`,
-                ...(options.body ? { 'Content-Type': 'application/json' } : {}),
-                ...options.headers
-            }
-        });
-        const result = await response.json().catch(() => null);
-        if (!response.ok) {
-            throw new Error(
-                result?.error ?? `Ranked server returned HTTP ${response.status}.`
-            );
-        }
-        if (!result || typeof result !== 'object') {
-            throw new Error('The ranked server returned an invalid response.');
-        }
-        return result;
-    } finally {
-        window.clearTimeout(timeout);
-    }
-}
 
 function getDeckSnapshot() {
     const cards = getInventoryCards();
@@ -246,6 +204,12 @@ async function refreshRankedData() {
     }
 
     try {
+        if (!hasSavedProfile()) {
+            rankLabel.textContent = 'Set up your player before viewing your rank.';
+            leaderboardStatus.textContent =
+                'Choose your type and name to create a player profile and starter inventory.';
+            return false;
+        }
         playerNameLabel.textContent = `${getPlayerName()} · Level ${getPlayerLevel()}`;
         if (getInventoryCards().length === 0) {
             rankLabel.textContent = 'Add at least one card to your inventory to view your rank.';
@@ -430,3 +394,29 @@ claimButton.addEventListener('click', async () => {
             }
             coins += reward.coins ?? 0;
             gems += reward.gems ?? 0;
+            appliedRewards.add(reward.id);
+        }
+        if (!Number.isSafeInteger(coins) || !Number.isSafeInteger(gems)) {
+            throw new RangeError('Ranked reward totals exceed the supported range.');
+        }
+        if (coins > 0) {
+            addCoins(coins);
+        }
+        if (gems > 0) {
+            addGems(gems);
+        }
+        window.localStorage.setItem(
+            APPLIED_REWARDS_KEY,
+            JSON.stringify([...appliedRewards])
+        );
+        rewardStatus.textContent =
+            `Added ${coins.toLocaleString()} coins and ${gems.toLocaleString()} gems.`;
+        await refreshRankedData();
+    } catch (error) {
+        rewardStatus.textContent = `Could not claim rewards: ${error.message}`;
+    } finally {
+        claimButton.disabled = false;
+    }
+});
+
+await refreshRankedData();

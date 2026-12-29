@@ -11,6 +11,7 @@ import {
     saveStarterInventory,
     resetPlayerAccount
 } from './saves.js';
+import { removeRankedProfile } from './rankedApi.js';
 import {
     resetCoralProgress,
     resetFireProgress,
@@ -169,13 +170,18 @@ if (profileImageButton && profileDialog && closeProfileButton &&
 }
 
 if (resetAccountButton instanceof HTMLButtonElement) {
-    resetAccountButton.addEventListener('click', () => {
+    resetAccountButton.addEventListener('click', async () => {
         if (!window.confirm(
-            'Start over? This permanently deletes your account, cards, coins, and progress.'
+            'Start over? This permanently deletes your ranked profile, cards, coins, and progress.'
         )) {
             return;
         }
+        resetAccountButton.disabled = true;
+        if (resetAccountStatus instanceof HTMLElement) {
+            resetAccountStatus.textContent = 'Removing your ranked profile...';
+        }
         try {
+            await removeRankedProfile();
             resetPlayerAccount();
             resetFloralProgress();
             resetCoralProgress();
@@ -187,8 +193,10 @@ if (resetAccountButton instanceof HTMLButtonElement) {
             console.error('Could not reset the player account.', error);
             if (resetAccountStatus instanceof HTMLElement) {
                 resetAccountStatus.textContent =
-                    'The account could not be reset. Your saved data may be unavailable.';
+                    `The account could not be reset: ${error.message}`;
             }
+        } finally {
+            resetAccountButton.disabled = false;
         }
     });
 }
