@@ -51,7 +51,6 @@ if (!(connectionStatus instanceof HTMLElement) ||
 }
 
 connectionStatus.textContent = 'Connecting to the ranked service...';
-playerNameLabel.textContent = `${getPlayerName()} · Level ${getPlayerLevel()}`;
 
 function getToken() {
     const savedToken = window.localStorage.getItem(TOKEN_KEY);
@@ -214,9 +213,10 @@ function renderOnlinePlayers(players) {
     }
 }
 
-function renderSeason(endsAt) {
+function renderSeason(seasonNumber, endsAt) {
     const end = new Date(endsAt);
-    if (Number.isNaN(end.getTime())) {
+    if (!Number.isSafeInteger(seasonNumber) || seasonNumber < 0 ||
+        Number.isNaN(end.getTime())) {
         seasonLabel.textContent = '';
         return;
     }
@@ -224,19 +224,41 @@ function renderSeason(endsAt) {
     const days = Math.floor(remaining / 86400000);
     const hours = Math.floor((remaining % 86400000) / 3600000);
     seasonLabel.textContent =
-        `Season ends in ${days}d ${hours}h · ${end.toUTCString()}`;
+        `Season ${seasonNumber} · ends in ${days}d ${hours}h`;
 }
 
 async function refreshRankedData() {
     leaderboardStatus.textContent = 'Loading leaderboard...';
+    queueButton.disabled = true;
     try {
+        const health = await request('/api/health');
+        if (health.status !== 'ok') {
+            throw new Error('The ranked server health check failed.');
+        }
+        connectionStatus.textContent = 'Connected to the ranked server.';
+        connectionStatus.dataset.state = 'connected';
+    } catch (error) {
+        connectionStatus.textContent =
+            `Could not connect to the ranked server: ${error.message}`;
+        connectionStatus.dataset.state = 'error';
+        leaderboardStatus.textContent = 'Could not load ranked data.';
+        return false;
+    }
+
+    try {
+        playerNameLabel.textContent = `${getPlayerName()} · Level ${getPlayerLevel()}`;
+        if (getInventoryCards().length === 0) {
+            rankLabel.textContent = 'Add at least one card to your inventory to view your rank.';
+            leaderboardStatus.textContent = 'Add a card before loading ranked data.';
+            return false;
+        }
         const profile = await syncSession();
         const leaderboard = await request('/api/leaderboard');
         renderPlayer(profile);
         renderLeaderboard(leaderboard.rows);
         renderOnlinePlayers(leaderboard.onlinePlayers);
         renderRewards(leaderboard.pendingRewards);
-        renderSeason(leaderboard.endsAt);
+        renderSeason(leaderboard.seasonNumber, leaderboard.endsAt);
         leaderboardStatus.textContent = '';
         connectionStatus.textContent = 'Connected to the ranked server.';
         connectionStatus.dataset.state = 'connected';
@@ -248,7 +270,8 @@ async function refreshRankedData() {
         }
         return true;
     } catch (error) {
-        connectionStatus.textContent = error.message;
+        connectionStatus.textContent =
+            `Connected, but ranked data could not be loaded: ${error.message}`;
         connectionStatus.dataset.state = 'error';
         leaderboardStatus.textContent = 'Could not load ranked data.';
         queueButton.disabled = true;
@@ -407,29 +430,3 @@ claimButton.addEventListener('click', async () => {
             }
             coins += reward.coins ?? 0;
             gems += reward.gems ?? 0;
-            appliedRewards.add(reward.id);
-        }
-        if (!Number.isSafeInteger(coins) || !Number.isSafeInteger(gems)) {
-            throw new RangeError('Ranked reward totals exceed the supported range.');
-        }
-        if (coins > 0) {
-            addCoins(coins);
-        }
-        if (gems > 0) {
-            addGems(gems);
-        }
-        window.localStorage.setItem(
-            APPLIED_REWARDS_KEY,
-            JSON.stringify([...appliedRewards])
-        );
-        rewardStatus.textContent =
-            `Added ${coins.toLocaleString()} coins and ${gems.toLocaleString()} gems.`;
-        await refreshRankedData();
-    } catch (error) {
-        rewardStatus.textContent = `Could not claim rewards: ${error.message}`;
-    } finally {
-        claimButton.disabled = false;
-    }
-});
-
-await refreshRankedData();
