@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { readFileSync, rmSync } from 'node:fs';
+import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
     createRankedServer,
@@ -220,6 +220,17 @@ test('weekly reset awards deterministic top-25 bundles and clears weekly score',
     assert.equal(getWeekId(new Date('2026-12-21T00:00:00.000Z')), '2026-12-21');
 });
 
+test('season number starts at zero and increments each week', () => {
+    const context = setup('2026-12-14T00:00:00.000Z');
+    assert.equal(context.service.leaderboard().seasonNumber, 0);
+
+    context.setTime('2026-12-21T00:00:00.000Z');
+    assert.equal(context.service.leaderboard().seasonNumber, 1);
+
+    context.setTime('2026-12-28T00:00:00.000Z');
+    assert.equal(context.service.leaderboard().seasonNumber, 2);
+});
+
 test('online players refresh with authenticated activity and expire after inactivity', () => {
     const context = setup();
     const first = context.createPlayer('Alpha');
@@ -389,7 +400,8 @@ test('deck snapshots require known character filenames and character-specific bo
 
 test('player records persist atomically with only a bearer-token hash', () => {
     const dataFile = fileURLToPath(new URL(`.ranked-test-${randomUUID()}.json`, import.meta.url));
-    const now = () => Date.parse('2026-12-14T00:00:00.000Z');
+    let timestamp = Date.parse('2026-12-14T00:00:00.000Z');
+    const now = () => timestamp;
     try {
         const service = createRankedService({ dataFile, now });
         const created = service.createSession({
@@ -403,8 +415,15 @@ test('player records persist atomically with only a bearer-token hash', () => {
         assert.equal(record.token, undefined);
         assert.equal(record.tokenHash.length, 64);
         assert.notEqual(record.tokenHash, created.token);
+        assert.equal(saved.season.seasonNumber, 0);
+
+        delete saved.season.seasonNumber;
+        writeFileSync(dataFile, JSON.stringify(saved));
         const reloaded = createRankedService({ dataFile, now });
         assert.equal(reloaded.authenticate(created.token).name, 'Persistent');
+        assert.equal(reloaded.leaderboard().seasonNumber, 0);
+        timestamp = Date.parse('2026-12-21T00:00:00.000Z');
+        assert.equal(reloaded.leaderboard().seasonNumber, 1);
     } finally {
         rmSync(dataFile, { force: true });
     }

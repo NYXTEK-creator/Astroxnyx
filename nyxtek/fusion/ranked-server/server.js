@@ -179,7 +179,7 @@ function sha256(value) {
 }
 
 function makeDefaultStore(weekId) {
-    return { version: 1, season: { weekId }, players: {} };
+    return { version: 1, season: { weekId, seasonNumber: 0 }, players: {} };
 }
 
 function loadStore(filePath, weekId) {
@@ -188,6 +188,10 @@ function loadStore(filePath, weekId) {
         const parsed = JSON.parse(readFileSync(filePath, 'utf8'));
         if (parsed?.version !== 1 || !isRecord(parsed.players) || !isRecord(parsed.season)) {
             throw new Error('Unsupported or invalid ranked data file.');
+        }
+        parsed.season.seasonNumber ??= 0;
+        if (!Number.isSafeInteger(parsed.season.seasonNumber) || parsed.season.seasonNumber < 0) {
+            throw new Error('Ranked season number is invalid.');
         }
         return parsed;
     } catch (error) {
@@ -285,7 +289,7 @@ export function createRankedService(options = {}) {
             player.weekScore = 0;
             player.weekWins = 0;
         }
-        store.season = { weekId };
+        store.season = { weekId, seasonNumber: store.season.seasonNumber + 1 };
         flush();
     }
 
@@ -798,6 +802,7 @@ export function createRankedService(options = {}) {
             }));
             return {
                 weekId: store.season.weekId,
+                seasonNumber: store.season.seasonNumber,
                 endsAt: getWeekEndsAt(store.season.weekId),
                 rows,
                 onlinePlayers: listOnlinePlayers(),
