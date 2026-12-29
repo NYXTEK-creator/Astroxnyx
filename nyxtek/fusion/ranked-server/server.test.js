@@ -79,6 +79,7 @@ test('HTTP server serves API routes under the configured game path', async t => 
         })
     });
     assert.equal(session.status, 200);
+    const sessionResult = await session.json();
     const onlineLeaderboard = await fetch(`${baseUrl}/nyxtek/fusion/api/leaderboard`);
     assert.deepEqual((await onlineLeaderboard.json()).onlinePlayers, [{
         name: 'Online',
@@ -89,6 +90,44 @@ test('HTTP server serves API routes under the configured game path', async t => 
 
     const wrongPath = await fetch(`${baseUrl}/api/health`);
     assert.equal(wrongPath.status, 404);
+
+    const deletion = await fetch(`${baseUrl}/nyxtek/fusion/api/session`, {
+        method: 'DELETE',
+        headers: { authorization: `Bearer ${sessionResult.token}` }
+    });
+    assert.equal(deletion.status, 200);
+    assert.deepEqual(await deletion.json(), { deleted: true });
+    const repeatedDeletion = await fetch(`${baseUrl}/nyxtek/fusion/api/session`, {
+        method: 'DELETE',
+        headers: { authorization: `Bearer ${sessionResult.token}` }
+    });
+    assert.equal(repeatedDeletion.status, 200);
+    assert.deepEqual(await repeatedDeletion.json(), { deleted: false });
+    const emptyLeaderboard = await fetch(`${baseUrl}/nyxtek/fusion/api/leaderboard`);
+    assert.deepEqual((await emptyLeaderboard.json()).rows, []);
+});
+
+test('deleting a ranked player removes its standing, cancels its queue, and forfeits active matches', () => {
+    const context = setup();
+    const queued = context.createPlayer('Queued');
+    assert.equal(context.service.enqueue(queued.player).status, 'waiting');
+    assert.equal(context.service.deletePlayer(queued.token), true);
+    assert.equal(context.service._state.queue.length, 0);
+    assert.equal(context.service.leaderboard().rows.length, 0);
+    assert.throws(() => context.service.authenticate(queued.token), /token is invalid/);
+    assert.equal(context.service.deletePlayer(queued.token), false);
+
+    const first = context.createPlayer('Resetting');
+    const second = context.createPlayer('Opponent');
+    const { matchId } = queueMatch(context, first, second);
+    assert.equal(context.service.deletePlayer(first.token), true);
+
+    const result = context.service.getMatch(second.player, matchId);
+    assert.equal(result.status, 'complete');
+    assert.equal(result.result.winner, 1);
+    assert.equal(context.service.leaderboard().rows.length, 1);
+    assert.equal(context.service.leaderboard().rows[0].name, 'Opponent');
+    assert.equal(context.service.leaderboard().rows[0].seasonWins, 1);
 });
 
 test('matchmaking prioritizes rating, relaxes for small queues, and widens with wait time', () => {

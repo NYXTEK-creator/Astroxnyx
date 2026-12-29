@@ -542,6 +542,35 @@ export function createRankedService(options = {}) {
     }
 
     return {
+        deletePlayer(token) {
+            refreshSeason();
+            if (typeof token !== 'string') {
+                fail('Bearer token is required.', 401, 'unauthorized');
+            }
+            const player = lookupToken(token);
+            if (!player) {
+                flush();
+                return false;
+            }
+
+            for (let index = queue.length - 1; index >= 0; index -= 1) {
+                if (queue[index].playerId === player.id) queue.splice(index, 1);
+            }
+
+            const activeMatchId = playerMatches.get(player.id);
+            const activeMatch = activeMatchId ? matches.get(activeMatchId) : null;
+            if (activeMatch?.status === 'active') {
+                const seat = activeMatch.players.findIndex(entry => entry.id === player.id);
+                if (seat >= 0) resolveMatch(activeMatch, 1 - seat);
+            }
+
+            delete store.players[player.id];
+            onlinePlayers.delete(player.id);
+            playerMatches.delete(player.id);
+            flush();
+            return true;
+        },
+
         createSession({ token, name, level, type, deck }) {
             refreshSeason();
             const normalizedName = normalizeName(name);
@@ -936,6 +965,13 @@ export function createRankedServer(options = {}) {
                 validateExactKeys(body, ['name', 'level', 'type', 'deck'], 'Session');
                 const token = readBearer(request, false);
                 sendJson(response, 200, service.createSession({ token, ...body }));
+                return;
+            }
+            if (request.method === 'DELETE' && path === '/api/session') {
+                const token = readBearer(request, false);
+                sendJson(response, 200, {
+                    deleted: token ? service.deletePlayer(token) : false
+                });
                 return;
             }
             if (request.method === 'GET' && path === '/api/leaderboard') {
