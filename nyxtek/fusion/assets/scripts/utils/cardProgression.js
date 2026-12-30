@@ -29,7 +29,7 @@ import { ovaChar } from '../../data/characters/ova.js';
 import { aimaChar } from '../../data/characters/aima.js';
 import { magmoChar } from '../../data/characters/magmo.js';
 import { ioniChar } from '../../data/characters/ioni.js';
-import { helioChar } from '../../data/characters/helio.js';
+import { sorenChar } from '../../data/characters/soren.js';
 import { gassyChar } from '../../data/characters/gassy.js';
 import { magiChar } from '../../data/characters/magi.js';
 import { hollyChar } from '../../data/characters/holly.js';
@@ -120,7 +120,7 @@ import { rosaliaChar } from '../../data/characters/rosalia.js';
 import { bloomelleChar } from '../../data/characters/bloomelle.js';
 import { vaporynChar } from '../../data/characters/vaporyn.js';
 import { fumaroleChar } from '../../data/characters/fumarole.js';
-import { heliaraChar } from '../../data/characters/heliara.js';
+import { solielChar } from '../../data/characters/soliel.js';
 import { sunspireChar } from '../../data/characters/sunspire.js';
 import { plasmoraChar } from '../../data/characters/plasmora.js';
 import { ionflareChar } from '../../data/characters/ionflare.js';
@@ -147,7 +147,7 @@ const characterRatings = new Map([
     keraChar, lumiChar, emberChar, mariChar, necroChar, noraChar, deweyChar,
     demoniChar, solareChar, psyChar, hemoChar, lavaeChar, hydroChar, hollyChar,
     electroChar, zythChar, yinChar, yangChar, plasmiChar, devoChar, swampaChar,
-     ovaChar, aimaChar, magmoChar, ioniChar, helioChar, gassyChar, magiChar,
+     ovaChar,      aimaChar, magmoChar, ioniChar, sorenChar, gassyChar, magiChar,
      angiChar,  blazoChar, blaziriChar, pheoChar, leafiChar, leafyxChar, shrubiChar,
     liquiChar, riveraChar, marineChar, zappitChar, umbrinChar, glintChar,
     voltinChar, shadewispChar, rayletChar, flamboChar, fysiChar, vaporaChar,
@@ -164,7 +164,7 @@ const characterRatings = new Map([
     shadeonChar, umbrystChar, crimsonaChar, sanguoraChar, valerielChar,
     lumielChar, thornelleChar, vireliaChar, infernalChar, dreadmawChar,
     mistdewChar, rippledewChar, rosaliaChar, bloomelleChar, vaporynChar,
-    fumaroleChar, heliaraChar, sunspireChar, plasmoraChar, ionflareChar,
+    fumaroleChar, solielChar, sunspireChar, plasmoraChar, ionflareChar,
     magmaheartChar, lavarynChar, psionChar, mentalisChar, daybreakChar,
     halcyonChar, nightweaveChar, eclipsaChar,
     vintaraChar, caskenChar, geodaraChar, quarrikChar,
@@ -177,7 +177,7 @@ const characters = [
     keraChar, lumiChar, emberChar, mariChar, necroChar, noraChar, deweyChar,
     demoniChar, solareChar, psyChar, hemoChar, lavaeChar, hydroChar, hollyChar,
     electroChar, zythChar, yinChar, yangChar, plasmiChar, devoChar, swampaChar,
-     ovaChar, aimaChar, magmoChar, ioniChar, helioChar, gassyChar, magiChar,
+     ovaChar,      aimaChar, magmoChar, ioniChar, sorenChar, gassyChar, magiChar,
      angiChar,  blazoChar, blaziriChar, pheoChar, leafiChar, leafyxChar, shrubiChar,
     liquiChar, riveraChar, marineChar, zappitChar, umbrinChar, glintChar,
     voltinChar, shadewispChar, rayletChar, flamboChar, fysiChar, vaporaChar,
@@ -194,7 +194,7 @@ const characters = [
     shadeonChar, umbrystChar, crimsonaChar, sanguoraChar, valerielChar,
     lumielChar, thornelleChar, vireliaChar, infernalChar, dreadmawChar,
     mistdewChar, rippledewChar, rosaliaChar, bloomelleChar, vaporynChar,
-    fumaroleChar, heliaraChar, sunspireChar, plasmoraChar, ionflareChar,
+    fumaroleChar, solielChar, sunspireChar, plasmoraChar, ionflareChar,
     magmaheartChar, lavarynChar, psionChar, mentalisChar, daybreakChar,
     halcyonChar, nightweaveChar, eclipsaChar,
     vintaraChar, caskenChar, geodaraChar, quarrikChar,

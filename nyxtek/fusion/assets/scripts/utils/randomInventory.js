@@ -32,7 +32,7 @@ import { ovaChar } from '../../data/characters/ova.js';
 import { aimaChar } from '../../data/characters/aima.js';
 import { magmoChar } from '../../data/characters/magmo.js';
 import { ioniChar } from '../../data/characters/ioni.js';
-import { helioChar } from '../../data/characters/helio.js';
+import { sorenChar } from '../../data/characters/soren.js';
 import { gassyChar } from '../../data/characters/gassy.js';
 import { magiChar } from '../../data/characters/magi.js';
 import { hollyChar } from '../../data/characters/holly.js';
@@ -65,7 +65,7 @@ import { stoniChar } from '../../data/characters/stoni.js';
 import { charactersByName as characterCatalog } from '../../data/characters/index.js';
 const charactersByName = new Map([
     aquaChar, astriChar, demoniChar, deweyChar, eliChar, electroChar, fitaChar,
-    devoChar, gassyChar, helioChar, ioniChar, magmoChar, plasmiChar,
+    devoChar, gassyChar, sorenChar, ioniChar, magmoChar, plasmiChar,
     flambaeChar, flamboChar, floraChar, floriChar, hemoChar, keraChar, lavaeChar,
     ovaChar, stoniChar,
     lumiChar, emberChar, mariChar, necroChar, noraChar, solareChar, siriChar,
