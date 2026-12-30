@@ -29,7 +29,7 @@ import { ovaChar } from './ova.js';
 import { aimaChar } from './aima.js';
 import { magmoChar } from './magmo.js';
 import { ioniChar } from './ioni.js';
-import { helioChar } from './helio.js';
+import { sorenChar } from './soren.js';
 import { gassyChar } from './gassy.js';
 import { hollyChar } from './holly.js';
 import { magiChar } from './magi.js';
@@ -120,7 +120,7 @@ import { rosaliaChar } from './rosalia.js';
 import { bloomelleChar } from './bloomelle.js';
 import { vaporynChar } from './vaporyn.js';
 import { fumaroleChar } from './fumarole.js';
-import { heliaraChar } from './heliara.js';
+import { solielChar } from './soliel.js';
 import { sunspireChar } from './sunspire.js';
 import { plasmoraChar } from './plasmora.js';
 import { ionflareChar } from './ionflare.js';
@@ -147,7 +147,7 @@ export const charactersByName = new Map([
     floriChar, flambaeChar, floraChar, keraChar, lumiChar, emberChar, mariChar,
     necroChar, noraChar, solareChar, psyChar, hemoChar, lavaeChar, hydroChar,
     zythChar, yinChar, yangChar, plasmiChar, devoChar, swampaChar, ovaChar,
-    aimaChar, magmoChar, ioniChar, helioChar, gassyChar, flamboChar, fysiChar,
+    aimaChar, magmoChar, ioniChar, sorenChar, gassyChar, flamboChar, fysiChar,
     vaporaChar, siriChar, hollyChar, magiChar, angiChar, blazoChar, blaziriChar,
     pheoChar, leafiChar, leafyxChar, shrubiChar, liquiChar, riveraChar,
     marineChar, zappitChar, umbrinChar, glintChar, voltinChar,
@@ -164,7 +164,7 @@ export const charactersByName = new Map([
     shadeonChar, umbrystChar, crimsonaChar, sanguoraChar, valerielChar,
     lumielChar, thornelleChar, vireliaChar, infernalChar, dreadmawChar,
     mistdewChar, rippledewChar, rosaliaChar, bloomelleChar, vaporynChar,
-    fumaroleChar, heliaraChar, sunspireChar, plasmoraChar, ionflareChar,
+    fumaroleChar, solielChar, sunspireChar, plasmoraChar, ionflareChar,
     magmaheartChar, lavarynChar, psionChar, mentalisChar, daybreakChar,
     halcyonChar, nightweaveChar, eclipsaChar,
     vintaraChar, caskenChar, geodaraChar, quarrikChar,
